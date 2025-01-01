@@ -132,6 +132,82 @@ export const deleteJob = async (id: string) => {
   return data;
 };
 
+// Function to search jobs using Supabase RPC
+export const searchJobs = async (keyword: string, orderBy: string): Promise<JobType[]> => {
+  const validOrderFields = ["job_title", "date_created"];
+  const orderField = validOrderFields.includes(orderBy) ? orderBy : null;
+
+  const { data, error } = await supabase.rpc("search_jobs", { keyword }).order(orderField);
+  
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data as JobType[];
+};
+
+
+// Function to get distinct languages
+export const getDistinctLanguages = async (): Promise<string[]> => {
+    const { data, error } = await supabase.rpc("get_distinct_languages");
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  const languagesSet = new Set<string>();
+  data.forEach((languages) => {
+    if (Array.isArray(languages)) {
+      languages.forEach((language: string) => {
+        if (!language.includes(" ")) {
+          languagesSet.add(language);
+        }
+      });
+    }
+  });
+  console.log('Languages  ', data)
+  return Array.from(languagesSet);
+};
+
+// Function to get distinct commitment types
+export const getDistinctCommitmentTypes = async (): Promise<string[]> => {
+    const { data, error } = await supabase.rpc("get_distinct_commitment_types");
+  
+  if (error) {
+    console.error('Error fetching distinct commitment types:', error);
+  } else {
+      console.log('Distinct commitment types:', data);
+      return data;
+  }
+};
+
+
+// Function to get distinct industries from organizations
+export const getDistinctIndustries = async (): Promise<string[]> => {
+    const { data, error } = await supabase.rpc("get_distinct_industries");
+  
+  if (error) {
+    console.error('Error fetching distinct industries:', error);
+}
+    console.log('Distinct industries:', data);
+    return data;
+};
+
+
+
+// Start Generation Here
+// Function to get distinct experience levels
+export const getDistinctExperienceLevels = async (): Promise<string[]> => {
+    const { data, error } = await supabase.rpc("get_distinct_experience_levels");
+
+  if (error) {
+    throw new Error(error.message);
+  }
+  console.log('Experience levels ', data)
+  return data;
+};
+
+
+
 export default supabase;
-
-
