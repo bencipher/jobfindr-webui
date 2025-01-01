@@ -1,7 +1,7 @@
 import JobListings from "../components/JobListings";
 
-const JobListing = ({ data }: any) => {
-  return <JobListings dataGetter={data} />;
+const JobListing = () => {
+  return <JobListings />;
 };
 
 export default JobListing;

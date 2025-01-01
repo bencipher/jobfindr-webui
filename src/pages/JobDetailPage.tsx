@@ -3,7 +3,8 @@ import { FaArrowLeft, FaMapMarker } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useErrorBoundary } from "react-error-boundary";
-import axiosInstance from "../utils/axios";
+// import axiosInstance from "../utils/axios";
+import { fetchJobById } from "../utils/db";
 
 const JobDetailPage = ({ deleteJob }: any) => {
   const { showBoundary } = useErrorBoundary();
@@ -118,8 +119,8 @@ const JobDetailPage = ({ deleteJob }: any) => {
 
 const jobLoader = async ({ params }: any) => {
   try {
-    const res = await axiosInstance.get(`/jobs/${params.id}`);
-    return { job: res.data, error: null };
+    const res = await fetchJobById(params.id);
+    return { job: res, error: null };
   } catch (err) {
     return { job: null, error: err };
   }
