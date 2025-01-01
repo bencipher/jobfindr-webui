@@ -3,6 +3,7 @@ import { JobType } from "../utils/types";
 
 const Job = ({ job }: { job: JobType }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isAgreed, setIsAgreed] = useState(false);
   const elapsedTime =
     (new Date().getTime() - new Date(job.created_at).getTime()) /
     (1000 * 3600 * 24);
@@ -12,7 +13,7 @@ const Job = ({ job }: { job: JobType }) => {
       : `${Math.floor(elapsedTime)}d ago`;
 
   return (
-    <div className="border rounded-lg p-4 mb-4">
+    <div className="border rounded-lg p-4 mb-4 bg-white">
       <div className="flex justify-between items-center">
         <div>
           <h2 className="font-bold text-lg">{job.job_title}</h2>
@@ -45,76 +46,118 @@ const Job = ({ job }: { job: JobType }) => {
         {isExpanded ? "Hide Details" : "Show Details"}
       </button>
       {isExpanded && (
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <h3 className="font-bold">Job Overview</h3>
-            <p>{job.job_overview}</p>
-            <h3 className="font-bold mt-4">Job Requirements</h3>
-            <ul>
-              {job.job_requirement.map((req, index) => (
-                <li key={index}>{req}</li>
-              ))}
-            </ul>
-            <h3 className="font-bold mt-4">Job Responsibilities</h3>
-            <ul>
-              {job.job_responsibilities.map((resp, index) => (
-                <li key={index}>{resp}</li>
-              ))}
-            </ul>
+        <>
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <h3 className="font-bold">Job Overview</h3>
+              <p>{job.job_overview}</p>
+              <h3 className="font-bold mt-4">Job Requirements</h3>
+              <ul>
+                {job.job_requirement.map((req, index) => (
+                  <li key={index}>{req}</li>
+                ))}
+              </ul>
+              <h3 className="font-bold mt-4">Job Responsibilities</h3>
+              <ul>
+                {job.job_responsibilities.map((resp, index) => (
+                  <li key={index}>{resp}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="font-bold">Job Benefits</h3>
+              <ul>
+                {job.job_benefits.map((benefit, index) => (
+                  <li key={index}>{benefit}</li>
+                ))}
+              </ul>
+              <h3 className="font-bold mt-4">Company Information</h3>
+              {job.company.company_name && (
+                <p>
+                  <strong>Company Name:</strong> {job.company.company_name}
+                </p>
+              )}
+              {job.company.company_website && (
+                <p>
+                  <strong>Website:</strong> {job.company.company_website}
+                </p>
+              )}
+              {job.company.company_description && (
+                <p>
+                  <strong>Description:</strong>{" "}
+                  {job.company.company_description}
+                </p>
+              )}
+              {job.company.company_email && (
+                <p>
+                  <strong>Email:</strong> {job.company.company_email}
+                </p>
+              )}
+              {job.company.company_phone && (
+                <p>
+                  <strong>Phone:</strong> {job.company.company_phone}
+                </p>
+              )}
+              {job.company.industry && (
+                <p>
+                  <strong>Industry:</strong> {job.company.industry}
+                </p>
+              )}
+              {job.company.company_size && (
+                <p>
+                  <strong>Company Size:</strong> {job.company.company_size}
+                </p>
+              )}
+            </div>
           </div>
-          <div>
-            <h3 className="font-bold">Job Benefits</h3>
-            <ul>
-              {job.job_benefits.map((benefit, index) => (
-                <li key={index}>{benefit}</li>
-              ))}
-            </ul>
-            <h3 className="font-bold mt-4">Company Information</h3>
-            {job.company.company_name && (
-              <p>
-                <strong>Company Name:</strong> {job.company.company_name}
-              </p>
-            )}
-            {job.company.company_website && (
-              <p>
-                <strong>Website:</strong> {job.company.company_website}
-              </p>
-            )}
-            {job.company.company_description && (
-              <p>
-                <strong>Description:</strong> {job.company.company_description}
-              </p>
-            )}
-            {job.company.company_email && (
-              <p>
-                <strong>Email:</strong> {job.company.company_email}
-              </p>
-            )}
-            {job.company.company_phone && (
-              <p>
-                <strong>Phone:</strong> {job.company.company_phone}
-              </p>
-            )}
-            {job.company.industry && (
-              <p>
-                <strong>Industry:</strong> {job.company.industry}
-              </p>
-            )}
-            {job.company.company_size && (
-              <p>
-                <strong>Company Size:</strong> {job.company.company_size}
-              </p>
-            )}
+          <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+            <p className="text-sm text-gray-600">
+              Jobfindr is a service to help locate job listings online. We do
+              not guarantee that you will get the job and have no affiliation or
+              authority with the companies. Only jobs tagged with "Verified" are
+              directly posted on Jobfindr. We will not be liable for any damages
+              caused by the company or the misuse of the job seekers on those
+              sites.
+            </p>
+            <div className="mt-3 flex items-center">
+              <input
+                type="checkbox"
+                id="agree"
+                checked={isAgreed}
+                onChange={(e) => setIsAgreed(e.target.checked)}
+                className="mr-2"
+              />
+              <label htmlFor="agree" className="text-sm text-gray-600">
+                I agree to the{" "}
+                <a
+                  href="/terms"
+                  className="text-blue-600 hover:text-blue-800"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  terms and conditions
+                </a>
+              </label>
+            </div>
           </div>
-        </div>
+        </>
       )}
+
       <a
-        href={job.application_link}
-        className="mt-4 inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+        href={isAgreed ? job.application_link : ""}
+        target="_blank"
+        rel="noopener"
+        className={`mt-4 inline-block text-center ${
+          isAgreed
+            ? "bg-blue-600 hover:bg-blue-700"
+            : "bg-gray-300 cursor-not-allowed"
+        } text-white px-4 py-2 rounded transition-colors`}
+        onClick={(e) => !isAgreed && e.preventDefault()}
       >
         Apply Now
       </a>
     </div>
+    // </div>
   );
 };
 
