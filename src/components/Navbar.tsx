@@ -1,5 +1,5 @@
 import { useState } from "react";
-import logo from "../assets/images/logo.png";
+import jobfindr_logo from "../assets/images/jobfindr-grunge.png";
 import navData from "../config/menu.json";
 import { NavLink, useLocation } from "react-router-dom";
 import { NavigationLink } from "../models/menuModel";
@@ -26,7 +26,11 @@ const Navbar = () => {
           to="/"
           className="flex items-center space-x-3 rtl:space-x-reverse"
         >
-          <img src={logo} className="h-8" alt="React Jobs" />
+          <img
+            src={jobfindr_logo}
+            className="h-12"
+            alt="Jobfindr-helping you find remote jobs with ease"
+          />
         </NavLink>
         <ProfileButtonNav toggleDropdown={toggleDropdown} />
         <div
