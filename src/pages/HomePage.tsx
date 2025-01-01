@@ -3,12 +3,12 @@ import JobListings from "../components/JobListings";
 import ViewAllJobs from "../components/ViewAllJobs";
 import HomeCards from "../components/HomeCards";
 
-const HomePage = ({ data }: any) => {
+const HomePage = () => {
   return (
     <>
       <Hero />
       <HomeCards />
-      <JobListings isHome={true} dataGetter={data} />
+      <JobListings isHome={true} />
       <ViewAllJobs />
     </>
   );
