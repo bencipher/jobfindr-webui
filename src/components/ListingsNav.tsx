@@ -1,81 +1,41 @@
-import React, { useState } from "react";
-
-// Mock data for filters
-const mockLanguages = ["English", "Spanish", "French", "German"];
-const mockCommitmentTypes = [
-  "Full-time",
-  "Part-time",
-  "Contract",
-  "Internship",
-];
-const mockLocations = ["Remote", "New York", "San Francisco", "London"];
-const mockIndustries = ["Tech", "Finance", "Healthcare", "Education"];
-
-// Mock function to simulate search
-const mockSearch = (query: string, jobs: any[]): any[] => {
-  return jobs.filter(
-    (job) =>
-      job.job_title.toLowerCase().includes(query.toLowerCase()) ||
-      job.job_overview.toLowerCase().includes(query.toLowerCase()) ||
-      job.tags.some((tag: string) =>
-        tag.toLowerCase().includes(query.toLowerCase())
-      )
-  );
-};
-
-// Mock function to simulate filtering
-const mockFilter = (jobs: any[], filters: any): any[] => {
-  return jobs.filter((job) => {
-    return (
-      (!filters.experienceLevel ||
-        job.experience_level === filters.experienceLevel) &&
-      (!filters.languages.length ||
-        filters.languages.every((lang: string) =>
-          job.languages.includes(lang)
-        )) &&
-      (!filters.commitmentType ||
-        job.commitment_type === filters.commitmentType) &&
-      (!filters.location || job.work_location === filters.location) &&
-      (!filters.industry || job.company.industry === filters.industry)
-    );
-  });
-};
-
-// Mock function to simulate sorting
-const mockSort = (jobs: any[], sortBy: string): any[] => {
-  return [...jobs].sort((a, b) => {
-    if (sortBy === "title") {
-      return a.job_title.localeCompare(b.job_title);
-    } else if (sortBy === "datePosted") {
-      return (
-        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-      );
-    }
-    return 0;
-  });
-};
+import React, { useState, useEffect } from "react";
+import {
+  getDistinctCommitmentTypes,
+  getDistinctExperienceLevels,
+  getDistinctIndustries,
+} from "../utils/db";
 
 const Navbar: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [experienceLevel, setExperienceLevel] = useState("");
-  const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+  const [experienceLevel, setExperienceLevel] = useState<string[]>([]);
+  const [commitmentTypes, setCommitmentTypes] = useState<string[]>([]);
+  const [industries, setIndustries] = useState<string[]>([]);
   const [commitmentType, setCommitmentType] = useState("");
-  const [location, setLocation] = useState("");
   const [industry, setIndustry] = useState("");
   const [sortBy, setSortBy] = useState("datePosted");
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [expLevels, commitments, inds] = await Promise.all([
+          getDistinctExperienceLevels(),
+          getDistinctCommitmentTypes(),
+          getDistinctIndustries(),
+        ]);
+        setExperienceLevel(expLevels);
+        setCommitmentTypes(commitments);
+        setIndustries(inds);
+      } catch (error) {
+        console.error("Error fetching distinct values:", error);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
     // Trigger search function here
-  };
-
-  const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const selectedOptions = Array.from(
-      e.target.selectedOptions,
-      (option) => option.value
-    );
-    setSelectedLanguages(selectedOptions);
-    // Trigger filter function here
   };
 
   const handleSortToggle = () => {
@@ -84,7 +44,7 @@ const Navbar: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col space-y-4 p-4 bg-white shadow-md mt-4 mb-8">
+    <div className="sticky top-0 z-10 flex flex-col space-y-4 p-4 bg-white shadow-md mt-4 mb-8">
       <div className="flex space-x-4">
         <div className="relative flex-grow">
           <svg
@@ -110,7 +70,7 @@ const Navbar: React.FC = () => {
           />
         </div>
       </div>
-      <div className="flex space-x-4 overflow-x-auto scrollbar-hide">
+      <div className="flex space-x-4 overflow-x-auto scrollbar-hide justify-center">
         <div className="relative">
           <svg
             className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
@@ -131,35 +91,12 @@ const Navbar: React.FC = () => {
             onChange={(e) => setExperienceLevel(e.target.value)}
             className="pl-10 p-2 border border-gray-300 rounded-lg"
           >
-            <option value="">Experience Level</option>
-            <option value="Entry">Entry</option>
-            <option value="Mid">Mid</option>
-            <option value="Senior">Senior</option>
-          </select>
-        </div>
-        <div className="relative">
-          <svg
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"
-            />
-          </svg>
-          <select
-            value={selectedLanguages}
-            onChange={handleLanguageChange}
-            className="pl-10 p-2 border border-gray-300 rounded-lg"
-          >
-            {mockLanguages.map((lang) => (
-              <option key={lang} value={lang}>
-                {lang}
+            {experienceLevel.map((level) => (
+              <option
+                key={level.experience_level}
+                value={level.experience_level}
+              >
+                {level.experience_level}
               </option>
             ))}
           </select>
@@ -185,14 +122,17 @@ const Navbar: React.FC = () => {
             className="pl-10 p-2 border border-gray-300 rounded-lg"
           >
             <option value="">Commitment Type</option>
-            {mockCommitmentTypes.map((type) => (
-              <option key={type} value={type}>
-                {type}
+            {commitmentTypes.map((commitmentType) => (
+              <option
+                key={commitmentType.commitment_type}
+                value={commitmentType.commitment_type}
+              >
+                {commitmentType.commitment_type}
               </option>
             ))}
           </select>
         </div>
-        <div className="relative">
+        {/* <div className="relative">
           <svg
             className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
             fill="none"
@@ -219,13 +159,13 @@ const Navbar: React.FC = () => {
             className="pl-10 p-2 border border-gray-300 rounded-lg"
           >
             <option value="">Location</option>
-            {mockLocations.map((loc) => (
+            {location.map((loc) => (
               <option key={loc} value={loc}>
                 {loc}
               </option>
             ))}
           </select>
-        </div>
+        </div> */}
         <div className="relative">
           <svg
             className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
@@ -247,9 +187,9 @@ const Navbar: React.FC = () => {
             className="pl-10 p-2 border border-gray-300 rounded-lg"
           >
             <option value="">Industry</option>
-            {mockIndustries.map((ind) => (
-              <option key={ind} value={ind}>
-                {ind}
+            {industries.map((ind) => (
+              <option key={ind.industry} value={ind.industry}>
+                {ind.industry}
               </option>
             ))}
           </select>
