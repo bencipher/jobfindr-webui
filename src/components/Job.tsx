@@ -140,22 +140,21 @@ const Job = ({ job }: { job: JobType }) => {
               </label>
             </div>
           </div>
+          <a
+            href={isAgreed ? job.application_link : ""}
+            target="_blank"
+            rel="noopener"
+            className={`mt-4 inline-block text-center ${
+              isAgreed
+                ? "bg-blue-600 hover:bg-blue-700"
+                : "bg-gray-300 cursor-not-allowed"
+            } text-white px-4 py-2 rounded transition-colors`}
+            onClick={(e) => !isAgreed && e.preventDefault()}
+          >
+            Apply Now
+          </a>
         </>
       )}
-
-      <a
-        href={isAgreed ? job.application_link : ""}
-        target="_blank"
-        rel="noopener"
-        className={`mt-4 inline-block text-center ${
-          isAgreed
-            ? "bg-blue-600 hover:bg-blue-700"
-            : "bg-gray-300 cursor-not-allowed"
-        } text-white px-4 py-2 rounded transition-colors`}
-        onClick={(e) => !isAgreed && e.preventDefault()}
-      >
-        Apply Now
-      </a>
     </div>
     // </div>
   );
