@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { JobType } from "./types";
 
 // Initialize Supabase client
 const supabase = createClient(
@@ -7,13 +8,74 @@ const supabase = createClient(
 );
 
 // Function to fetch all job listings
-export const fetchJobs = async () => {
-  const { data, error } = await supabase.from("job_listings").select("*");
+export const fetchJobs = async (): Promise<JobType[]> => {
+  const { data, error } = await supabase.from("job_listings").select(`
+        *,
+        company:organizations (
+          id,
+          company_name,
+          company_website,
+          company_description,
+          company_email,
+          company_phone,
+          work_location,
+          source,
+          industry,
+          company_size
+        )
+      `);
+
   if (error) {
     throw new Error(error.message);
   }
 
-  return data;
+  return data as JobType[];
+};
+
+export const paginateJobResult = async (
+  pageNumber: number,
+  jobsPerPage: number
+) => {
+  const startIndex = (pageNumber - 1) * jobsPerPage;
+  const stopIndex = startIndex + jobsPerPage - 1;
+
+  const { data, error } = await supabase
+    .from("job_listings")
+    .select(
+      `*,
+        company:organizations (
+          id,
+          company_name,
+          company_website,
+          company_description,
+          company_email,
+          company_phone,
+          work_location,
+          source,
+          industry,
+          company_size
+        )`
+    )
+    .order("created_at") // Changed to order by created_at or another relevant field
+    .range(startIndex, stopIndex);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data; // Return the fetched data
+};
+
+export const countJobListings = async () => {
+  const { error, count } = await supabase
+    .from("job_listings")
+    .select("*", { count: "exact", head: true });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return count;
 };
 
 // Function to fetch a single job by ID
@@ -71,3 +133,5 @@ export const deleteJob = async (id: string) => {
 };
 
 export default supabase;
+
+
