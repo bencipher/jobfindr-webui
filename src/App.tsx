@@ -56,10 +56,6 @@ const App = () => {
     return res.data;
   };
 
-  const fetchJobs = async () => {
-    const res = await axiosInstance.get("/jobs");
-    return res.data;
-  };
 
   const Root = () => (
     <ErrorHandler>
@@ -70,13 +66,10 @@ const App = () => {
   const RoutesJSX = (
     <Route path="/" element={<Root />}>
       <Route path="/" element={<BaseLayout searchHandler={searchJob} />}>
-        <Route index element={<HomePage data={fetchJobs} />} />
+        <Route index element={<HomePage />} />
         <Route path="*" element={<NotFoundPage />} />
-        <Route path="jobs" element={<JobListing data={fetchJobs} />} />
-        <Route
-          path="jobs/search"
-          element={<JobSearchResults data={fetchJobs} />}
-        />
+        <Route path="jobs" element={<JobListing />} />
+        <Route path="jobs/search" element={<JobSearchResults />} />
         <Route path="callback" element={<Callback />} />
         <Route
           path="/jobs/:id"
