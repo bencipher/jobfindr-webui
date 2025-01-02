@@ -25,7 +25,8 @@ const Job = ({ job }: { job: JobType }) => {
       </div>
       <div className="mt-2">
         <p className="text-sm">
-          {job.company.company_name} • {job.work_location || "Remote"}
+          {job.company && job.company.company_name} •{" "}
+          {job.work_location || "Remote"}
         </p>
         <div className="flex space-x-2 mt-2">
           {job.tags &&
@@ -53,9 +54,10 @@ const Job = ({ job }: { job: JobType }) => {
               <p>{job.job_overview}</p>
               <h3 className="font-bold mt-4">Job Requirements</h3>
               <ul>
-                {job.job_requirement.map((req, index) => (
-                  <li key={index}>{req}</li>
-                ))}
+                {job.job_requirement &&
+                  job.job_requirement.map((req, index) => (
+                    <li key={index}>{req}</li>
+                  ))}
               </ul>
               {job.job_responsibilities &&
                 job.job_responsibilities.length > 0 && (
@@ -77,39 +79,41 @@ const Job = ({ job }: { job: JobType }) => {
                     <li key={index}>{benefit}</li>
                   ))}
               </ul>
-              <h3 className="font-bold mt-4">Company Information</h3>
-              {job.company.company_name && (
+              {job.company && (
+                <h3 className="font-bold mt-4">Company Information</h3>
+              )}
+              {job.company && job.company.company_name && (
                 <p>
                   <strong>Company Name:</strong> {job.company.company_name}
                 </p>
               )}
-              {job.company.company_website && (
+              {job.company && job.company.company_website && (
                 <p>
                   <strong>Website:</strong> {job.company.company_website}
                 </p>
               )}
-              {job.company.company_description && (
+              {job.company && job.company.company_description && (
                 <p>
                   <strong>Description:</strong>{" "}
                   {job.company.company_description}
                 </p>
               )}
-              {job.company.company_email && (
+              {job.company && job.company.company_email && (
                 <p>
                   <strong>Email:</strong> {job.company.company_email}
                 </p>
               )}
-              {job.company.company_phone && (
+              {job.company && job.company.company_phone && (
                 <p>
                   <strong>Phone:</strong> {job.company.company_phone}
                 </p>
               )}
-              {job.company.industry && (
+              {job.company && job.company.industry && (
                 <p>
                   <strong>Industry:</strong> {job.company.industry}
                 </p>
               )}
-              {job.company.company_size && (
+              {job.company && job.company.company_size && (
                 <p>
                   <strong>Company Size:</strong> {job.company.company_size}
                 </p>
@@ -162,7 +166,6 @@ const Job = ({ job }: { job: JobType }) => {
         </>
       )}
     </div>
-    // </div>
   );
 };
 
