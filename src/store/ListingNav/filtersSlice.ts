@@ -35,7 +35,7 @@ const filtersSlice = createSlice({
         setSortKey(state) {
             state.sortKey = state.sortKey * -1;
         },
-        resetFilters(state) {
+        resetFilters() {
             return initialState; // Reset to initial state
         },
     },

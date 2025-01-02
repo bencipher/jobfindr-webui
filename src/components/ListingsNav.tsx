@@ -53,23 +53,27 @@ const Navbar: React.FC = () => {
           ]);
 
         // Process experience levels
-        const experienceLevels = expLevelsData.map(
-          (level) => level.experience_level
+        const experienceLevels: string[] = expLevelsData.map(
+          (level: { experience_level: string }) => level.experience_level
         );
 
         // Process commitment types
-        const commitmentTypes = commitmentsData.map(
-          (type) => type.commitment_type
+        const commitmentTypes: string[] = commitmentsData.map(
+          (type: { commitment_type: string }) => type.commitment_type
         );
 
         // Process industries with type checking
-        const industries = industriesData.flatMap((industryObj) => {
-          const industry =
-            typeof industryObj === "string"
-              ? industryObj
-              : industryObj.industry;
-          return industry ? industry.split(",").map((item) => item.trim()) : [];
-        });
+        const industries: string[] = industriesData.flatMap(
+          (industryObj: { industry: string }) => {
+            const industry =
+              typeof industryObj === "string"
+                ? industryObj
+                : industryObj.industry;
+            return industry
+              ? industry.split(",").map((item) => item.trim())
+              : [];
+          }
+        );
 
         // Update state
         setExpLevels(experienceLevels);

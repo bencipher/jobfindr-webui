@@ -165,7 +165,9 @@ export const searchJobs = async (keyword: string, orderBy: number): Promise<JobT
 
 
 // Function to get distinct commitment types
-export const getDistinctCommitmentTypes = async (): Promise<string[]> => {
+export const getDistinctCommitmentTypes = async (): Promise<{
+  commitment_type: string;
+}[]> => {
   const { data, error } = await supabase.rpc("get_distinct_commitment_types");
 
   if (error) {
@@ -176,7 +178,9 @@ export const getDistinctCommitmentTypes = async (): Promise<string[]> => {
 };
 
 // Function to get distinct industries from organizations
-export const getDistinctIndustries = async (): Promise<string[]> => {
+export const getDistinctIndustries = async (): Promise<{
+  industry: string;
+}[]> => {
   const { data, error } = await supabase.rpc("get_distinct_industries");
 
   if (error) {
@@ -187,14 +191,14 @@ export const getDistinctIndustries = async (): Promise<string[]> => {
 
 // Start Generation Here
 // Function to get distinct experience levels
-export const getDistinctExperienceLevels = async (): Promise<string[]> => {
+export const getDistinctExperienceLevels = async (): Promise<{
+  experience_level: string;
+}[]> => {
   const { data, error } = await supabase.rpc("get_distinct_experience_levels");
 
   if (error) {
     throw new Error(error.message);
   }
-  console.log("Data type:", typeof data);
-  console.log("Data:", data);
   return data;
 };
 
