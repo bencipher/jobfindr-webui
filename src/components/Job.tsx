@@ -1,5 +1,7 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { JobType } from "../utils/types";
+import { Slide, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const Job = ({ job }: { job: JobType }) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -12,6 +14,23 @@ const Job = ({ job }: { job: JobType }) => {
       ? `${Math.floor(elapsedTime * 24)}hrs ago`
       : `${Math.floor(elapsedTime)}d ago`;
 
+  const handleSubmitClick = (
+    e: React.MouseEvent<HTMLAnchorElement, MouseEvent>
+  ) => {
+    if (!isAgreed) {
+      e.preventDefault();
+      toast.warn("Please agree to the terms before applying.", {
+        position: "bottom-center",
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        transition: Slide,
+      });
+    }
+  };
   return (
     <div className="border rounded-lg p-4 mb-4 bg-white">
       <div className="flex justify-between items-center">
@@ -159,7 +178,7 @@ const Job = ({ job }: { job: JobType }) => {
                 ? "bg-blue-600 hover:bg-blue-700"
                 : "bg-gray-300 cursor-not-allowed"
             } text-white px-4 py-2 rounded transition-colors`}
-            onClick={(e) => !isAgreed && e.preventDefault()}
+            onClick={handleSubmitClick}
           >
             Apply Now
           </a>
