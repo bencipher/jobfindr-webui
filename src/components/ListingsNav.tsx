@@ -5,26 +5,76 @@ import {
   getDistinctIndustries,
 } from "../utils/db";
 
+import { useDispatch, useSelector } from "react-redux";
+import {
+  setSearchQuery,
+  setCommitmentType,
+  setIndustry,
+  setExperienceLevel,
+  setSortKey,
+} from "../store/ListingNav/filtersSlice";
+
 const Navbar: React.FC = () => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [experienceLevel, setExperienceLevel] = useState<string[]>([]);
+  const [expLevels, setExpLevels] = useState<string[]>([]);
   const [commitmentTypes, setCommitmentTypes] = useState<string[]>([]);
   const [industries, setIndustries] = useState<string[]>([]);
-  const [commitmentType, setCommitmentType] = useState("");
-  const [industry, setIndustry] = useState("");
-  const [sortBy, setSortBy] = useState("datePosted");
+
+  const dispatch = useDispatch();
+  const filters = useSelector((state: any) => state.navFilters);
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    dispatch(setSearchQuery(e.target.value));
+  };
+
+  const handleCommitmentChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    dispatch(setCommitmentType(e.target.value));
+  };
+
+  const handleIndustryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    dispatch(setIndustry(e.target.value)); // Dispatch action to update industry
+  };
+
+  const handleExperienceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    dispatch(setExperienceLevel(e.target.value)); // Dispatch action to update experience level
+  };
+
+  const handleSortToggle = () => {
+    dispatch(setSortKey());
+  };
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [expLevels, commitments, inds] = await Promise.all([
-          getDistinctExperienceLevels(),
-          getDistinctCommitmentTypes(),
-          getDistinctIndustries(),
-        ]);
-        setExperienceLevel(expLevels);
-        setCommitmentTypes(commitments);
-        setIndustries(inds);
+        const [expLevelsData, commitmentsData, industriesData] =
+          await Promise.all([
+            getDistinctExperienceLevels(),
+            getDistinctCommitmentTypes(),
+            getDistinctIndustries(),
+          ]);
+
+        // Process experience levels
+        const experienceLevels = expLevelsData.map(
+          (level) => level.experience_level
+        );
+
+        // Process commitment types
+        const commitmentTypes = commitmentsData.map(
+          (type) => type.commitment_type
+        );
+
+        // Process industries with type checking
+        const industries = industriesData.flatMap((industryObj) => {
+          const industry =
+            typeof industryObj === "string"
+              ? industryObj
+              : industryObj.industry;
+          return industry ? industry.split(",").map((item) => item.trim()) : [];
+        });
+
+        // Update state
+        setExpLevels(experienceLevels);
+        setCommitmentTypes(commitmentTypes);
+        setIndustries(industries);
       } catch (error) {
         console.error("Error fetching distinct values:", error);
       }
@@ -32,16 +82,6 @@ const Navbar: React.FC = () => {
 
     fetchData();
   }, []);
-
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
-    // Trigger search function here
-  };
-
-  const handleSortToggle = () => {
-    setSortBy((prev) => (prev === "datePosted" ? "title" : "datePosted"));
-    // Trigger sort function here
-  };
 
   return (
     <div className="sticky top-0 z-10 flex flex-col space-y-4 p-4 bg-white shadow-md mt-4 mb-8">
@@ -64,7 +104,7 @@ const Navbar: React.FC = () => {
           <input
             type="text"
             placeholder="Search job listings..."
-            value={searchQuery}
+            value={filters.searchQuery}
             onChange={handleSearchChange}
             className="w-full pl-10 p-2 border border-gray-300 rounded-lg"
           />
@@ -72,124 +112,44 @@ const Navbar: React.FC = () => {
       </div>
       <div className="flex space-x-4 overflow-x-auto scrollbar-hide justify-center">
         <div className="relative">
-          <svg
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-            />
-          </svg>
           <select
-            value={experienceLevel}
-            onChange={(e) => setExperienceLevel(e.target.value)}
+            value={filters.experienceLevel}
+            onChange={handleExperienceChange}
             className="pl-10 p-2 border border-gray-300 rounded-lg"
           >
-            {experienceLevel.map((level) => (
-              <option
-                key={level.experience_level}
-                value={level.experience_level}
-              >
-                {level.experience_level}
+            <option value="">Experience Level</option>
+            {expLevels.map((level) => (
+              <option key={level} value={level}>
+                {level}
               </option>
             ))}
           </select>
         </div>
         <div className="relative">
-          <svg
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
-          </svg>
           <select
-            value={commitmentType}
-            onChange={(e) => setCommitmentType(e.target.value)}
+            value={filters.commitmentType}
+            onChange={handleCommitmentChange}
             className="pl-10 p-2 border border-gray-300 rounded-lg"
           >
             <option value="">Commitment Type</option>
-            {commitmentTypes.map((commitmentType) => (
-              <option
-                key={commitmentType.commitment_type}
-                value={commitmentType.commitment_type}
-              >
-                {commitmentType.commitment_type}
+            {commitmentTypes.map((commitment) => (
+              <option key={commitment} value={commitment}>
+                {commitment}
               </option>
             ))}
           </select>
         </div>
-        {/* <div className="relative">
-          <svg
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-            />
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-            />
-          </svg>
-          <select
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            className="pl-10 p-2 border border-gray-300 rounded-lg"
-          >
-            <option value="">Location</option>
-            {location.map((loc) => (
-              <option key={loc} value={loc}>
-                {loc}
-              </option>
-            ))}
-          </select>
-        </div> */}
+
         <div className="relative">
-          <svg
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-            />
-          </svg>
           <select
-            value={industry}
-            onChange={(e) => setIndustry(e.target.value)}
+            value={filters.industry}
+            onChange={handleIndustryChange}
             className="pl-10 p-2 border border-gray-300 rounded-lg"
           >
             <option value="">Industry</option>
             {industries.map((ind) => (
-              <option key={ind.industry} value={ind.industry}>
-                {ind.industry}
+              <option key={ind} value={ind}>
+                {ind}
               </option>
             ))}
           </select>
@@ -204,7 +164,7 @@ const Navbar: React.FC = () => {
             >
               <div
                 className={`absolute w-4 h-4 bg-white rounded-full shadow-md transform transition-transform duration-200 ${
-                  sortBy === "datePosted" ? "translate-x-0" : "translate-x-6"
+                  filters.sortKey === 1 ? "translate-x-0" : "translate-x-6"
                 }`}
               />
             </button>
