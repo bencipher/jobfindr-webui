@@ -57,19 +57,25 @@ const Job = ({ job }: { job: JobType }) => {
                   <li key={index}>{req}</li>
                 ))}
               </ul>
-              <h3 className="font-bold mt-4">Job Responsibilities</h3>
-              <ul>
-                {job.job_responsibilities.map((resp, index) => (
-                  <li key={index}>{resp}</li>
-                ))}
-              </ul>
+              {job.job_responsibilities &&
+                job.job_responsibilities.length > 0 && (
+                  <>
+                    <h3 className="font-bold mt-4">Job Responsibilities</h3>
+                    <ul>
+                      {job.job_responsibilities.map((resp, index) => (
+                        <li key={index}>{resp}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
             </div>
             <div>
               <h3 className="font-bold">Job Benefits</h3>
               <ul>
-                {job.job_benefits.map((benefit, index) => (
-                  <li key={index}>{benefit}</li>
-                ))}
+                {job.job_benefits &&
+                  job.job_benefits.map((benefit, index) => (
+                    <li key={index}>{benefit}</li>
+                  ))}
               </ul>
               <h3 className="font-bold mt-4">Company Information</h3>
               {job.company.company_name && (
