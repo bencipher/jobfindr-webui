@@ -14,7 +14,7 @@ const JobListings = () => {
   const { showBoundary } = useErrorBoundary();
 
   const filters = useSelector((state: any) => state.navFilters);
-  const { experienceLevel, commitmentType, sortKey } = filters;
+  const { experienceLevel, commitmentType, sortKey, industry } = filters;
 
   // Fetch paginated and filtered jobs
   const loadJobs = useCallback(async () => {
@@ -25,6 +25,7 @@ const JobListings = () => {
         siteDefaults.jobsPerPage,
         experienceLevel,
         commitmentType,
+        industry,
         sortKey
       );
 
@@ -36,7 +37,14 @@ const JobListings = () => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, experienceLevel, commitmentType, sortKey, showBoundary]);
+  }, [
+    currentPage,
+    experienceLevel,
+    commitmentType,
+    sortKey,
+    industry,
+    showBoundary,
+  ]);
 
   // Reset jobs and current page when filters change
   useEffect(() => {
