@@ -5,6 +5,7 @@ import Spinner from "./Spinner";
 import siteDefaults from "../config/siteDefaults.json";
 import { useErrorBoundary } from "react-error-boundary";
 import { paginateJobResult } from "../utils/db";
+import { useSelector } from "react-redux";
 
 const JobListings = () => {
   const [jobs, setJobs] = useState<JobType[]>([]);
@@ -12,21 +13,43 @@ const JobListings = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const { showBoundary } = useErrorBoundary();
 
+  const filters = useSelector((state: any) => state.navFilters);
+  const { experienceLevel, commitmentType, sortKey } = filters;
+
+  // Fetch paginated and filtered jobs
   const loadJobs = useCallback(async () => {
     setLoading(true);
     try {
       const newJobs = await paginateJobResult(
         currentPage,
-        siteDefaults.jobsPerPage
+        siteDefaults.jobsPerPage,
+        experienceLevel,
+        commitmentType,
+        sortKey
       );
-      setJobs((prevJobs) => [...prevJobs, ...newJobs]);
+
+      setJobs((prevJobs) =>
+        currentPage === 1 ? newJobs : [...prevJobs, ...newJobs]
+      ); // Reset jobs when it's a new filter or first page
     } catch (error) {
       showBoundary(error);
     } finally {
       setLoading(false);
     }
-  }, [currentPage, showBoundary]);
+  }, [currentPage, experienceLevel, commitmentType, sortKey, showBoundary]);
 
+  // Reset jobs and current page when filters change
+  useEffect(() => {
+    setJobs([]); // Clear existing jobs
+    setCurrentPage(1); // Reset page to 1
+  }, [experienceLevel, commitmentType, sortKey]);
+
+  // Trigger job fetching when page or filters change
+  useEffect(() => {
+    loadJobs();
+  }, [loadJobs]);
+
+  // Infinite scroll handler
   const handleScroll = useCallback(() => {
     if (
       window.innerHeight + document.documentElement.scrollTop >=
@@ -36,10 +59,7 @@ const JobListings = () => {
     }
   }, []);
 
-  useEffect(() => {
-    loadJobs();
-  }, [loadJobs]);
-
+  // Attach and detach scroll event listener
   useEffect(() => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
@@ -48,7 +68,7 @@ const JobListings = () => {
   return (
     <section className="bg-blue-50 px-4 py-10">
       <div className="container-xl lg:container m-auto">
-        {loading ? (
+        {loading && currentPage === 1 ? (
           <Spinner loading={loading} />
         ) : (
           <div className="container mx-auto p-4">
@@ -57,6 +77,7 @@ const JobListings = () => {
             ))}
           </div>
         )}
+        {loading && currentPage > 1 && <Spinner loading={loading} />}
       </div>
     </section>
   );
