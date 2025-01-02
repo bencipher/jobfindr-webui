@@ -1,6 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
 import { JobType } from "./types";
-import { setSearchQuery } from "../store/ListingNav/filtersSlice";
 
 // Initialize Supabase client
 const supabase = createClient(
@@ -38,7 +37,7 @@ export const paginateJobResult = async (
   jobsPerPage: number,
   experienceLevel?: string,
   commitmentType?: string,
-  //   industry?: string,
+  industry?: string,
   sortKey?: number
 ) => {
   const startIndex = (pageNumber - 1) * jobsPerPage;
@@ -69,11 +68,12 @@ export const paginateJobResult = async (
   if (commitmentType) {
     query = query.eq('commitment_type', commitmentType);
   }
-  //   if (industry) {
-  //     query = query.eq('industry', industry);
-  //   }
+  if (industry) {
+    query = query.eq('organizations.industry', industry);
+  }
 
   const { data, error } = await query
+    .eq('is_active', true)
     .order(orderField)
     .range(startIndex, stopIndex);
 
