@@ -3,17 +3,17 @@ import Navbar from "../components/Navbar";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "../styles/main.scss";
-import SearchBar from "../components/SearchBar";
+// import SearchBar from "../components/SearchBar";
 import Footer from "../components/Footer";
 import BeltComponent from "../components/BeltComponent";
 
-const BaseLayout = ({ searchHandler }: any) => {
+const BaseLayout = () => {
   return (
     <>
       <BeltComponent />
       <Navbar />
       <Outlet />
-      <SearchBar searchFunction={searchHandler} />
+      {/* <SearchBar searchFunction={searchHandler} /> */}
       <Footer />
       <ToastContainer />
     </>

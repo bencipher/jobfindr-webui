@@ -20,6 +20,7 @@ import ErrorHandler from "./components/ErrorComponent";
 import { AuthHandlerProvider } from "./contexts/AuthHandlerContext";
 import ReactGA from "react-ga4";
 import { useEffect } from "react";
+import AboutPage from "./pages/AboutPage";
 
 const App = () => {
   useEffect(() => {
@@ -59,12 +60,12 @@ const App = () => {
     return res.data;
   };
 
-  const searchJob = async (filters: Record<string, string | undefined>) => {
-    console.log(filters);
-    const url = `/jobs/search?${buildQueryParameters(filters)}`;
-    const res = await axiosInstance.get(url);
-    return res.data;
-  };
+  // const searchJob = async (filters: Record<string, string | undefined>) => {
+  //   console.log(filters);
+  //   const url = `/jobs/search?${buildQueryParameters(filters)}`;
+  //   const res = await axiosInstance.get(url);
+  //   return res.data;
+  // };
 
   const Root = () => (
     <ErrorHandler>
@@ -74,12 +75,13 @@ const App = () => {
 
   const RoutesJSX = (
     <Route path="/" element={<Root />}>
-      <Route path="/" element={<BaseLayout searchHandler={searchJob} />}>
+      <Route path="/" element={<BaseLayout />}>
         <Route index element={<HomePage />} />
         <Route path="*" element={<NotFoundPage />} />
         <Route path="jobs" element={<JobListing />} />
         <Route path="jobs/search" element={<JobSearchResults />} />
         <Route path="callback" element={<Callback />} />
+        <Route path="about" element={<AboutPage />} />
         <Route
           path="/jobs/:id"
           element={
