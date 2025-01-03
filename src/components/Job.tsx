@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { JobType } from "../utils/types";
 import { Slide, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { logFilterUsage } from "../utils/analytics";
 
 const Job = ({ job }: { job: JobType }) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -28,6 +29,22 @@ const Job = ({ job }: { job: JobType }) => {
         draggable: true,
         progress: undefined,
         transition: Slide,
+      });
+    }else{
+      logFilterUsage({
+        jobId: job.id,
+        timeOfApplication: new Date().toISOString(),
+        industry: job.company ? job.company.industry : "Unspecified",
+        experienceLevel: job.experience_level,
+        company: job.company ? job.company.company_name : "Unknown",
+        link: job.application_link,
+        ats_source: job.source,
+        clientInfo: {
+          userAgent: navigator.userAgent,
+          screenWidth: window.screen.width,
+          screenHeight: window.screen.height,
+          language: navigator.language,
+        },
       });
     }
   };
