@@ -94,9 +94,9 @@ const HomePage = () => {
         </div>
       </div>
       <Hero />
+      <ViewAllJobs />
       <HomeCards />
       {/* <JobListings /> */}
-      <ViewAllJobs />
     </>
   );
 };
