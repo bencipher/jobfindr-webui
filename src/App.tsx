@@ -31,19 +31,19 @@ const App = () => {
       title: "Jobfindr Root Page",
     });
   }, []);
-  const buildQueryParameters = (
-    filters: Record<string, string | undefined>
-  ) => {
-    const queryString = new URLSearchParams();
+  // const buildQueryParameters = (
+  //   filters: Record<string, string | undefined>
+  // ) => {
+  //   const queryString = new URLSearchParams();
 
-    for (const key in filters) {
-      if (filters[key]) {
-        queryString.append(key, filters[key] as string);
-      }
-    }
+  //   for (const key in filters) {
+  //     if (filters[key]) {
+  //       queryString.append(key, filters[key] as string);
+  //     }
+  //   }
 
-    return queryString.toString();
-  };
+  //   return queryString.toString();
+  // };
 
   const saveJobHandler = async (newJob: any) => {
     const res = await axiosInstance.post("/jobs", newJob);
