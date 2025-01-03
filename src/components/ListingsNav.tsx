@@ -13,6 +13,7 @@ import {
   setExperienceLevel,
   setSortKey,
 } from "../store/ListingNav/filtersSlice";
+import { logFilterUsage } from "../utils/analytics";
 
 const Navbar: React.FC = () => {
   const [expLevels, setExpLevels] = useState<string[]>([]);
@@ -24,18 +25,22 @@ const Navbar: React.FC = () => {
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     dispatch(setSearchQuery(e.target.value));
+    logFilterUsage({ searchKey: e.target.value });
   };
 
   const handleCommitmentChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     dispatch(setCommitmentType(e.target.value));
+    logFilterUsage({ commitmentType: e.target.value });
   };
 
   const handleIndustryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    dispatch(setIndustry(e.target.value)); // Dispatch action to update industry
+    dispatch(setIndustry(e.target.value));
+    logFilterUsage({ industryType: e.target.value });
   };
 
   const handleExperienceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    dispatch(setExperienceLevel(e.target.value)); // Dispatch action to update experience level
+    dispatch(setExperienceLevel(e.target.value));
+    logFilterUsage({ experienceType: e.target.value });
   };
 
   const handleSortToggle = () => {

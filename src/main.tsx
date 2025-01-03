@@ -6,6 +6,7 @@ import { Auth0ProviderWithNavigate } from "./contexts/Auth0ProviderWithNavigate.
 import { Provider } from "react-redux";
 import store from "./store/store";
 
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <Provider store={store}>

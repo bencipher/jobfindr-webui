@@ -18,8 +18,18 @@ import Callback from "./pages/Callback";
 import axiosInstance from "./utils/axios";
 import ErrorHandler from "./components/ErrorComponent";
 import { AuthHandlerProvider } from "./contexts/AuthHandlerContext";
+import ReactGA from "react-ga4";
+import { useEffect } from "react";
 
 const App = () => {
+  useEffect(() => {
+    ReactGA.initialize(import.meta.env.VITE_ANALYTICS_GA_CODE);
+    ReactGA.send({
+      hitType: "pageview",
+      page: window.location.pathname,
+      title: "Jobfindr Root Page",
+    });
+  }, []);
   const buildQueryParameters = (
     filters: Record<string, string | undefined>
   ) => {
@@ -55,7 +65,6 @@ const App = () => {
     const res = await axiosInstance.get(url);
     return res.data;
   };
-
 
   const Root = () => (
     <ErrorHandler>
