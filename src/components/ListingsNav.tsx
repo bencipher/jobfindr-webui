@@ -119,7 +119,7 @@ const Navbar: React.FC = () => {
           />
         </div>
       </div>
-      <div className="flex space-x-4 overflow-x-auto scrollbar-hide justify-center">
+      <div className="flex space-x-4 overflow-x-auto scrollbar-hide justify-start">
         <div className="relative">
           <select
             value={filters.experienceLevel}
@@ -163,10 +163,25 @@ const Navbar: React.FC = () => {
             ))}
           </select>
         </div>
-        <div className="flex items-center space-x-2">
-          <div className="hidden md:flex items-center space-x-2">
-            <span className="text-gray-600 ">Sort By: </span>
-            <span className="text-gray-600">Date Posted</span>
+        <div className="flex items-center space-x-2 min-w-[150px]">
+          <div className="flex items-center space-x-2">
+            <svg
+              className="w-5 h-5 text-gray-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 9l6 6 6-6"
+              />
+            </svg>
+            <span className="text-gray-600 block w-fit whitespace-nowrap">
+              Date Posted
+            </span>
             <button
               onClick={handleSortToggle}
               className="relative w-10 h-6 bg-gray-200 rounded-full p-1 transition-colors duration-200"
