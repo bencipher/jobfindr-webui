@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { JobType } from "./types";
 
+
 // Initialize Supabase client
 const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
@@ -68,6 +69,7 @@ export const paginateJobResult = async (
 
   // If a searchQuery is provided, use the RPC function to search for jobs
   if (searchQuery) {
+    searchQuery = searchQuery.replace(/ (?=\S)/g, '&');
     // Perform search with the RPC method
     const { data: searchData, error: searchError } = await supabase.rpc("search_jobs", {
       keyword: searchQuery,
@@ -75,6 +77,7 @@ export const paginateJobResult = async (
       commit_type: commitmentType || null,
       industry: industry || null,
     });
+
 
     if (searchError) throw new Error(searchError.message);
 
