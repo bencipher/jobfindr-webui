@@ -33,7 +33,7 @@ export const fetchJobs = async (): Promise<JobType[]> => {
   return data as JobType[];
 };
 export const paginateJobResult = async (
-  pageNumber: number,
+  currentPageNumber: number,
   jobsPerPage: number,
   experienceLevel?: string,
   commitmentType?: string,
@@ -41,10 +41,10 @@ export const paginateJobResult = async (
   sortKey?: number,
   searchQuery?: string
 ) => {
-  const startIndex = (pageNumber - 1) * jobsPerPage;
+  const startIndex = (currentPageNumber - 1) * jobsPerPage;
   const stopIndex = startIndex + jobsPerPage;
   const orderField = sortKey === 1 ? "created_at" : "job_title";
-
+  const sortDirection = "DESC"
   // Define the base query for filtering job listings
   let query = supabase
     .from("job_listings")
@@ -76,11 +76,16 @@ export const paginateJobResult = async (
       exp_level: experienceLevel || null,
       commit_type: commitmentType || null,
       industry: industry || null,
+      order_by: sortKey,
+      order_direction: sortDirection,
+      from_row: startIndex,
+      to_row: stopIndex,
     });
 
 
     if (searchError) throw new Error(searchError.message);
-
+    console.log(`Arguments - Keyword: ${searchQuery}, Experience Level: ${experienceLevel}, Commitment Type: ${commitmentType}, Industry: ${industry}`);
+    console.log(`Search Results: ${JSON.stringify(searchData)}`);
     // Return the search results directly (no further filtering needed)
     return searchData || [];
   }
