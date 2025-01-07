@@ -55,6 +55,7 @@ const JobListings = () => {
   // Trigger job fetching when page or filters change
   useEffect(() => {
     loadJobs();
+    console.log("Changes Detected, reloadig");
   }, [loadJobs]);
 
   // Infinite scroll handler

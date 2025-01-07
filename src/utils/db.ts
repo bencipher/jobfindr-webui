@@ -80,7 +80,7 @@ export const paginateJobResult = async (
   if (error) {
     throw new Error(error.message);
   }
-  console.log(`Fetched Data \n${console.log(JSON.stringify(data, null, 2))}`)
+  //   console.log(`Fetched Data \n${console.log(JSON.stringify(data, null, 2))}`)
   return data; // Return the fetched data
 };
 

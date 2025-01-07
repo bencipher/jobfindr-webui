@@ -169,11 +169,13 @@ const Navbar: React.FC = () => {
             <span className="text-gray-600">Date Posted</span>
             <button
               onClick={handleSortToggle}
-              className="relative w-12 h-6 bg-gray-200 rounded-full p-1 transition-colors duration-200"
+              className="relative w-10 h-6 bg-gray-200 rounded-full p-1 transition-colors duration-200"
             >
               <div
-                className={`absolute w-4 h-4 bg-white rounded-full shadow-md transform transition-transform duration-200 ${
-                  filters.sortKey === 1 ? "translate-x-0" : "translate-x-6"
+                className={`absolute w-5 h-5 bg-white rounded-full shadow-md transform transition-transform duration-200 m-auto top-0 left-0 bottom-0 ${
+                  filters.sortKey === 1
+                    ? "translate-x-0"
+                    : "translate-x-5 right-5"
                 }`}
               />
             </button>
