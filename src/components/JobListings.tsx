@@ -10,12 +10,17 @@ import { useSelector } from "react-redux";
 const JobListings = () => {
   const [jobs, setJobs] = useState<JobType[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currentPage, setCurrentPage] = useState(1);
+
+  const [normalPage, setNormalPage] = useState(1);
+  const [searchPage, setSearchPage] = useState(1);
+
   const { showBoundary } = useErrorBoundary();
 
   const filters = useSelector((state: any) => state.navFilters);
   const { experienceLevel, commitmentType, sortKey, industry, searchQuery } =
     filters;
+
+  const currentPage = searchQuery ? searchPage : normalPage;
 
   // Fetch paginated and filtered jobs
   const loadJobs = useCallback(async () => {
@@ -32,7 +37,12 @@ const JobListings = () => {
       );
 
       setJobs((prevJobs) =>
-        currentPage === 1 ? newJobs : [...prevJobs, ...newJobs]
+        currentPage === 1
+          ? newJobs
+          : [
+              ...prevJobs,
+              ...newJobs, //.filter((job: JobType) => !prevJobs.includes(job)),
+            ]
       ); // Reset jobs when it's a new filter or first page
     } catch (error) {
       showBoundary(error);
@@ -49,12 +59,16 @@ const JobListings = () => {
     showBoundary,
   ]);
 
-  // Reset jobs and current page when filters change
+  // Reset jobs and pagination when filters or searchQuery changes
   useEffect(() => {
     setJobs([]); // Clear existing jobs
-    setCurrentPage(1); // Reset page to 1
-  }, [experienceLevel, commitmentType, sortKey]);
 
+    if (searchQuery) {
+      setSearchPage(1); // Reset search page
+    } else {
+      setNormalPage(1); // Reset normal page
+    }
+  }, [experienceLevel, commitmentType, sortKey, searchQuery]);
   // Trigger job fetching when page or filters change
   useEffect(() => {
     loadJobs();
@@ -65,10 +79,14 @@ const JobListings = () => {
     if (
       window.innerHeight + document.documentElement.scrollTop >=
       document.documentElement.offsetHeight - 100
-    ) {
-      setCurrentPage((prevPage) => prevPage + 1);
-    }
-  }, []);
+    )
+      if (searchQuery) {
+        setSearchPage((prevPage) => prevPage + 1); // Increment search page
+      } else {
+        setNormalPage((prevPage) => prevPage + 1); // Increment normal page
+      }
+  }, [searchQuery]);
+
   useEffect(() => {
     const jobIdsList = jobs.map((job) => job.id);
     const jobIdsSet = new Set();

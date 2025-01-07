@@ -44,73 +44,85 @@ export const paginateJobResult = async (
   const startIndex = (currentPageNumber - 1) * jobsPerPage;
   const stopIndex = startIndex + jobsPerPage;
   const orderField = sortKey === 1 ? "created_at" : "job_title";
-  const sortDirection = "DESC"
-  // Define the base query for filtering job listings
-  let query = supabase
-    .from("job_listings")
-    .select(
-      `*,
-        company:organizations (
-          id,
-          company_name,
-          company_website,
-          company_description,
-          company_email,
-          company_phone,
-          work_location,
-          source,
-          industry,
-          company_size
-        )`
-    )
-    .eq("is_active", true) // Filter only active jobs
-    .order(orderField, { ascending: true })
-    .range(startIndex, stopIndex); // Pagination logic
+  const sortDirection = "DESC";
 
-  // If a searchQuery is provided, use the RPC function to search for jobs
+  // Check if a search query is provided
   if (searchQuery) {
-    searchQuery = searchQuery.replace(/ (?=\S)/g, '&');
-    // Perform search with the RPC method
-    const { data: searchData, error: searchError } = await supabase.rpc("search_jobs", {
-      keyword: searchQuery,
-      exp_level: experienceLevel || null,
-      commit_type: commitmentType || null,
-      industry: industry || null,
-      order_by: sortKey,
-      order_direction: sortDirection,
-      from_row: startIndex,
-      to_row: stopIndex,
-    });
+    searchQuery = searchQuery.replace(/ (?=\S)/g, "&");
 
+    // RPC Call for search
+    try {
+      const { data: searchData, error: searchError } = await supabase.rpc("search_jobs", {
+        keyword: searchQuery,
+        exp_level: experienceLevel || null,
+        commit_type: commitmentType || null,
+        industry: industry || null,
+        order_by: sortKey,
+        order_direction: sortDirection,
+        from_row: startIndex + 1, // RPC expects 1-based index
+        to_row: stopIndex,
+      });
 
-    if (searchError) throw new Error(searchError.message);
-    console.log(`Arguments - Keyword: ${searchQuery}, Experience Level: ${experienceLevel}, Commitment Type: ${commitmentType}, Industry: ${industry}`);
-    console.log(`Search Results: ${JSON.stringify(searchData)}`);
-    // Return the search results directly (no further filtering needed)
-    return searchData || [];
-  }
+      console.log(
+        `RPC Parameters - Keyword: ${searchQuery}, Experience Level: ${experienceLevel}, Commitment Type: ${commitmentType}, Industry: ${industry}, Order By: ${orderField}, Order Direction: ${sortDirection}, From Row: ${startIndex + 1}, To Row: ${stopIndex}`
+      );
 
-  // If no search query, apply normal filters for experience, commitment, and industry
-  if (experienceLevel) {
-    query = query.eq("experience_level", experienceLevel);
-  }
-  if (commitmentType) {
-    query = query.eq("commitment_type", commitmentType);
-  }
-  if (industry) {
-    query = query.eq("organizations.industry", industry); // Ensure the correct join path for industry
-  }
+      if (searchError) throw new Error(searchError.message);
 
-  // Execute the final query (normal fetch) and return data
-  const { data, error } = await query;
+      console.log(`Search Results: ${JSON.stringify(searchData)}`);
+      console.log(`Size of Search Results: ${searchData.length}`);
 
-  if (error) {
-    throw new Error(error.message);
+      // Return search results directly
+      return searchData || [];
+    } catch (error: any) {
+      console.error("Error during RPC search:", error);
+      throw new Error(`Search failed: ${error.message}`);
+    }
+  } else {
+    // Normal fetch for paginated results
+    let query = supabase
+      .from("job_listings")
+      .select(
+        `*,
+          company:organizations (
+            id,
+            company_name,
+            company_website,
+            company_description,
+            company_email,
+            company_phone,
+            work_location,
+            source,
+            industry,
+            company_size
+          )`
+      )
+      .eq("is_active", true)
+      .order(orderField, { ascending: false })
+      .range(startIndex, stopIndex);
+
+    // Apply additional filters for experience, commitment, and industry
+    if (experienceLevel) {
+      query = query.eq("experience_level", experienceLevel);
+    }
+    if (commitmentType) {
+      query = query.eq("commitment_type", commitmentType);
+    }
+    if (industry) {
+      query = query.eq("company.industry", industry); // Ensure correct join path
+    }
+
+    // Execute the query
+    const { data, error } = await query;
+
+    if (error) throw new Error(error.message);
+
+    console.log(`Fetched Data: ${JSON.stringify(data)}`);
+    return data || [];
+
   }
-  // 
-  //   console.log(`Fetched Data: \n${JSON.stringify(data, null, 2)}`);
-  return data || [];
 };
+
 
 
 
