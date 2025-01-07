@@ -119,7 +119,7 @@ const Navbar: React.FC = () => {
           />
         </div>
       </div>
-      <div className="flex space-x-4 overflow-x-auto scrollbar-hide justify-start">
+      <div className="flex space-x-4 overflow-x-auto scrollbar-hide justify-start md:justify-center">
         <div className="relative">
           <select
             value={filters.experienceLevel}
