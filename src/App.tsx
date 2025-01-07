@@ -31,19 +31,6 @@ const App = () => {
       title: "Jobfindr Root Page",
     });
   }, []);
-  // const buildQueryParameters = (
-  //   filters: Record<string, string | undefined>
-  // ) => {
-  //   const queryString = new URLSearchParams();
-
-  //   for (const key in filters) {
-  //     if (filters[key]) {
-  //       queryString.append(key, filters[key] as string);
-  //     }
-  //   }
-
-  //   return queryString.toString();
-  // };
 
   const saveJobHandler = async (newJob: any) => {
     const res = await axiosInstance.post("/jobs", newJob);
@@ -60,12 +47,7 @@ const App = () => {
     return res.data;
   };
 
-  // const searchJob = async (filters: Record<string, string | undefined>) => {
-  //   console.log(filters);
-  //   const url = `/jobs/search?${buildQueryParameters(filters)}`;
-  //   const res = await axiosInstance.get(url);
-  //   return res.data;
-  // };
+
 
   const Root = () => (
     <ErrorHandler>

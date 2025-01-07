@@ -31,19 +31,20 @@ export const fetchJobs = async (): Promise<JobType[]> => {
 
   return data as JobType[];
 };
-
 export const paginateJobResult = async (
   pageNumber: number,
   jobsPerPage: number,
   experienceLevel?: string,
   commitmentType?: string,
   industry?: string,
-  sortKey?: number
+  sortKey?: number,
+  searchQuery?: string
 ) => {
   const startIndex = (pageNumber - 1) * jobsPerPage;
-  const stopIndex = startIndex + jobsPerPage - 1;
+  const stopIndex = startIndex + jobsPerPage;
   const orderField = sortKey === 1 ? "created_at" : "job_title";
 
+  // Define the base query for filtering job listings
   let query = supabase
     .from("job_listings")
     .select(
@@ -60,29 +61,50 @@ export const paginateJobResult = async (
           industry,
           company_size
         )`
-    );
+    )
+    .eq("is_active", true) // Filter only active jobs
+    .order(orderField, { ascending: true })
+    .range(startIndex, stopIndex); // Pagination logic
 
+  // If a searchQuery is provided, use the RPC function to search for jobs
+  if (searchQuery) {
+    // Perform search with the RPC method
+    const { data: searchData, error: searchError } = await supabase.rpc("search_jobs", {
+      keyword: searchQuery,
+      exp_level: experienceLevel || null,
+      commit_type: commitmentType || null,
+      industry: industry || null,
+    });
+
+    if (searchError) throw new Error(searchError.message);
+
+    // Return the search results directly (no further filtering needed)
+    return searchData || [];
+  }
+
+  // If no search query, apply normal filters for experience, commitment, and industry
   if (experienceLevel) {
-    query = query.eq('experience_level', experienceLevel);
+    query = query.eq("experience_level", experienceLevel);
   }
   if (commitmentType) {
-    query = query.eq('commitment_type', commitmentType);
+    query = query.eq("commitment_type", commitmentType);
   }
   if (industry) {
-    query = query.eq('organizations.industry', industry);
+    query = query.eq("organizations.industry", industry); // Ensure the correct join path for industry
   }
 
-  const { data, error } = await query
-    .eq('is_active', true)
-    .order(orderField)
-    .range(startIndex, stopIndex);
+  // Execute the final query (normal fetch) and return data
+  const { data, error } = await query;
 
   if (error) {
     throw new Error(error.message);
   }
-  //   console.log(`Fetched Data \n${console.log(JSON.stringify(data, null, 2))}`)
-  return data; // Return the fetched data
+  // 
+  //   console.log(`Fetched Data: \n${JSON.stringify(data, null, 2)}`);
+  return data || [];
 };
+
+
 
 export const countJobListings = async () => {
   const { error, count } = await supabase
