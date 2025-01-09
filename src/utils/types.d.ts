@@ -35,3 +35,26 @@ export type JobType = {
     application_link: string;
     company: CompanyType;
 };
+
+
+
+interface IssueFormData {
+    title: string;
+    body: string;
+    labels: string[];
+    email: string;
+    phone: string;
+    receiveUpdates: boolean;
+    name: string;
+    images: File[];
+}
+interface IssueData {
+    user_full_name: string | null;
+    user_feedback_email: string | null;
+    user_phone: string | null;
+    issue_title: string;
+    issue_url: string;
+    issue_status: string;
+    comments_url: string
+}
+
