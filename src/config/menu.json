@@ -9,16 +9,12 @@
       "to": "/jobs"
     },
     {
-      "label": "Free CV Review",
-      "to": "/reiew-cv"
-    },
-    {
-      "label": "Blog & Articles",
-      "to": "/blogs"
-    },
-    {
       "label": "About Us",
       "to": "/about"
+    },
+    {
+      "label": "Feedback & Requests",
+      "to": "/feedback"
     }
   ],
 

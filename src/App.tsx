@@ -21,6 +21,7 @@ import { AuthHandlerProvider } from "./contexts/AuthHandlerContext";
 import ReactGA from "react-ga4";
 import { useEffect } from "react";
 import AboutPage from "./pages/AboutPage";
+import FeedbackPage from "./pages/FeedbackPage";
 
 const App = () => {
   useEffect(() => {
@@ -47,8 +48,6 @@ const App = () => {
     return res.data;
   };
 
-
-
   const Root = () => (
     <ErrorHandler>
       <Outlet />
@@ -64,6 +63,7 @@ const App = () => {
         <Route path="jobs/search" element={<JobSearchResults />} />
         <Route path="callback" element={<Callback />} />
         <Route path="about" element={<AboutPage />} />
+        <Route path="feedback" element={<FeedbackPage />} />
         <Route
           path="/jobs/:id"
           element={
