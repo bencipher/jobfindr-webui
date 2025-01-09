@@ -205,13 +205,35 @@ const FeedbackPage = () => {
     <form onSubmit={handleSubmit} className="space-y-6">
       {error && <p className="text-red-500">{error}</p>}{" "}
       {/* Display error message */}
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-3xl mx-auto px-4 mt-10 sm:px-6 lg:px-8 pt-20">
         <div className="mb-5">
           <label
-            htmlFor="title"
-            className="block text-sm font-medium text-gray-700"
+            htmlFor="labels"
+            className="block text-xl font-medium text-gray-700"
           >
-            Title
+            Select a category for your feedback
+          </label>
+          <select
+            id="labels"
+            name="labels"
+            value={formData.labels[0] || ""}
+            onChange={handleInputChange}
+            className="mt-1 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md"
+          >
+            <option value="">Select a category</option>
+            {mockLabels.map((label) => (
+              <option key={label} value={label}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="mb-5 mt-5">
+          <label
+            htmlFor="title"
+            className="block text-xl font-medium text-gray-700"
+          >
+            A one line description
           </label>
           <input
             type="text"
@@ -225,9 +247,9 @@ const FeedbackPage = () => {
         <div className="mb-5">
           <label
             htmlFor="body"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-xl font-medium text-gray-700"
           >
-            Description
+            Full Description (Markdown supported)
           </label>
           <textarea
             name="body"
@@ -239,30 +261,8 @@ const FeedbackPage = () => {
           />
         </div>
         <div className="mb-5">
-          <label
-            htmlFor="labels"
-            className="block text-sm font-medium text-gray-700"
-          >
-            Labels
-          </label>
-          <select
-            id="labels"
-            name="labels"
-            value={formData.labels[0] || ""}
-            onChange={handleInputChange}
-            className="mt-1 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md"
-          >
-            <option value="">Select a label</option>
-            {mockLabels.map((label) => (
-              <option key={label} value={label}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="mb-5">
-          <label className="block text-sm font-medium text-gray-700">
-            Upload Images
+          <label className="block text-xl font-medium text-gray-700">
+            Upload Screenshots (if any)
           </label>
           <input
             type="file"
@@ -273,7 +273,7 @@ const FeedbackPage = () => {
             multiple
           />
         </div>
-        <div className="flex items-center">
+        <div className="flex items-center mt-5">
           <input
             id="receive-updates"
             name="receiveUpdates"
@@ -290,7 +290,7 @@ const FeedbackPage = () => {
           </label>
         </div>
         {formData.receiveUpdates && (
-          <div className="space-y-4">
+          <div className="space-y-4 mt-10">
             <div>
               <label
                 htmlFor="name"
