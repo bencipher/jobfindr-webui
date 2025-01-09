@@ -207,7 +207,7 @@ const FeedbackPage = () => {
     <form onSubmit={handleSubmit} className="space-y-6">
       {error && <p className="text-red-500">{error}</p>}{" "}
       {/* Display error message */}
-      <div className="max-w-3xl mx-auto px-4 mt-10 sm:px-6 lg:px-8 pt-20">
+      <div className="max-w-3xl mx-auto px-4 mt-10 sm:px-6 lg:px-8 pt-5">
         <div className="mb-5">
           <label
             htmlFor="labels"

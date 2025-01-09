@@ -11,10 +11,6 @@
     {
       "label": "About Us",
       "to": "/about"
-    },
-    {
-      "label": "Feedback & Requests",
-      "to": "/feedback"
     }
   ],
 
@@ -32,12 +28,8 @@
       "to": "/terms"
     },
     {
-      "label": "Sitemap",
-      "to": "/sitemap"
-    },
-    {
-      "label": "Join Us",
-      "to": "/vacancies"
+      "label": "Feedback & Requests",
+      "to": "/feedback"
     }
   ]
 }

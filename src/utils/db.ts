@@ -63,14 +63,14 @@ export const paginateJobResult = async (
         to_row: stopIndex,
       });
 
-      console.log(
-        `RPC Parameters - Keyword: ${searchQuery}, Experience Level: ${experienceLevel}, Commitment Type: ${commitmentType}, Industry: ${industry}, Order By: ${orderField}, Order Direction: ${sortDirection}, From Row: ${startIndex + 1}, To Row: ${stopIndex}`
-      );
+      // console.log(
+      //   `RPC Parameters - Keyword: ${searchQuery}, Experience Level: ${experienceLevel}, Commitment Type: ${commitmentType}, Industry: ${industry}, Order By: ${orderField}, Order Direction: ${sortDirection}, From Row: ${startIndex + 1}, To Row: ${stopIndex}`
+      // );
 
       if (searchError) throw new Error(searchError.message);
 
-      console.log(`Search Results: ${JSON.stringify(searchData)}`);
-      console.log(`Size of Search Results: ${searchData.length}`);
+      // console.log(`Search Results: ${JSON.stringify(searchData)}`);
+      // console.log(`Size of Search Results: ${searchData.length}`);
 
       // Return search results directly
       return searchData || [];
@@ -117,7 +117,7 @@ export const paginateJobResult = async (
 
     if (error) throw new Error(error.message);
 
-    console.log(`Fetched Data: ${JSON.stringify(data)}`);
+    // console.log(`Fetched Data: ${JSON.stringify(data)}`);
     return data || [];
 
   }
@@ -195,7 +195,6 @@ export const deleteJob = async (id: string) => {
 // Function to search jobs using Supabase RPC
 export const searchJobs = async (keyword: string, orderBy: number): Promise<JobType[]> => {
   const orderField = orderBy === 1 ? "created_at" : "job_title";
-  console.log(orderField, keyword)
   const { data, error } = await supabase.rpc("search_jobs", { keyword }).order(orderField);
 
   if (error) {
