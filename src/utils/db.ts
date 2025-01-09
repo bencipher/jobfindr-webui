@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { JobType } from "./types";
+import { IssueData, JobType } from "./types";
 
 
 // Initialize Supabase client
@@ -244,6 +244,14 @@ export const getDistinctExperienceLevels = async (): Promise<{
   return data;
 };
 
+export const saveIssueToDatabase = async (issueData: IssueData) => {
+  console.log('Saving to DB')
+  await supabase
+    .from('IssueTracker')
+    .insert([
+      issueData,
+    ])
 
+}
 
 export default supabase;
