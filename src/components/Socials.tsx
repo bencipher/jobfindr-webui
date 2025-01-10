@@ -9,8 +9,7 @@ import {
   FaXTwitter,
 } from "react-icons/fa6";
 // const { facebook, twitter, instagram, youtube, linkedin, phone, email } =
-const { facebook, twitter, instagram, email, phone, whatsapp, skype } =
-  socialLinks;
+const { facebook, twitter, email, phone, whatsapp, skype } = socialLinks;
 const Socials = () => {
   return (
     <ul>
@@ -38,7 +37,7 @@ const Socials = () => {
           </a>
         </li>
       )}
-      {instagram && (
+      {/* {instagram && (
         <li className="inline-block px-1">
           <a
             aria-label="instagram"
@@ -49,7 +48,7 @@ const Socials = () => {
             <FaInstagram />
           </a>
         </li>
-      )}
+      )} */}
       {whatsapp && (
         <li className="inline-block px-1">
           <a
