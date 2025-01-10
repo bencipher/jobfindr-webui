@@ -1,5 +1,6 @@
 import axios from "axios";
 import React, { useState, useEffect } from "react";
+import { toast } from "react-toastify";
 
 const EmailSubscriptionPopup: React.FC = () => {
   const [modalCanDisplay, setModalCanDisplay] = useState(false);
@@ -68,9 +69,9 @@ const EmailSubscriptionPopup: React.FC = () => {
 
       if (response.status === 200) {
         console.log("Subscription response:", response);
-        alert("You have successfully subscribed to my newsletter.");
+        toast.success("You have successfully subscribed to my newsletter.");
       } else {
-        alert("Failed to subscribe. Please try again.");
+        toast.error("Failed to subscribe. Please try again.");
       }
     } catch (error) {
       console.error("Error:", error);
