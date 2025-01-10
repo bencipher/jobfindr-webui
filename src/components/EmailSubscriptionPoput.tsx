@@ -7,11 +7,13 @@ const EmailSubscriptionPopup: React.FC = () => {
 
   useEffect(() => {
     const storeData = localStorage.getItem("hasSubscribed") === "true";
-    setHasSubscribed(!storeData);
-    console.log(
-      `hasSubscribed is ${hasSubscribed}\n modalCanDisplay is ${modalCanDisplay}`
-    );
-    // Update state based on localStorage
+    if (storeData) {
+      setHasSubscribed(storeData);
+      console.log(
+        `hasSubscribed is ${storeData}\n modalCanDisplay is ${modalCanDisplay}`
+      );
+      setModalCanDisplay(!storeData);
+    }
   }, []); // Run only on initial mount
 
   const [formData, setFormData] = useState({
@@ -31,7 +33,6 @@ const EmailSubscriptionPopup: React.FC = () => {
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
 
     // Example: Determine the campaign based on user selection
     if (formData.subscribe_all) {
@@ -67,30 +68,23 @@ const EmailSubscriptionPopup: React.FC = () => {
       console.error("Error:", error);
     } finally {
       localStorage.setItem("hasSubscribed", "true");
-      console.log("Setting it to False in handleSubscribe");
       setModalCanDisplay(false); // Close the popup
+      window.location.reload();
     }
   };
 
   const handleClose = () => {
-    console.log("Setting it to False in handleClose");
     setModalCanDisplay(false);
   };
 
   // Desktop: Show modal on tab close or tab switch
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      console.log("Triggered by change in hasSubscribed", modalCanDisplay);
-      console.log("is modal is ", modalCanDisplay);
-      if (e.clientY < 5) {
-        console.log(
-          "Changing it to true in handleMouseMove I suppose ",
-          modalCanDisplay
-        );
-        window.addEventListener("mousemove", handleMouseMove); // Add mouse move event listener
-        setModalCanDisplay(hasSubscribed);
+      if (e.clientY < 10 && !hasSubscribed) {
+        setModalCanDisplay(!hasSubscribed);
       }
     };
+    window.addEventListener("mousemove", handleMouseMove); // Add mouse move event listener
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove); // Clean up mouse move event listener
@@ -99,15 +93,13 @@ const EmailSubscriptionPopup: React.FC = () => {
 
   // Mobile: Show modal after 1 minute
   useEffect(() => {
-    if (modalCanDisplay) return; // Prevent creating a timer if modal is already displayed
-
+    if (modalCanDisplay == false || hasSubscribed == true) return; // Prevent creating a timer if modal is already displayed
     const timer = setTimeout(() => {
-      console.log("Changing it to true here I suppose");
       setModalCanDisplay(true);
     }, 60000); // 1 minute
 
     return () => clearTimeout(timer); // Clean up timer on unmount or state change
-  }, [modalCanDisplay]);
+  }, []);
 
   return (
     <>
