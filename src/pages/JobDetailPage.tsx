@@ -117,13 +117,5 @@ const JobDetailPage = ({ deleteJob }: any) => {
   );
 };
 
-const jobLoader = async ({ params }: any) => {
-  try {
-    const res = await fetchJobById(params.id);
-    return { job: res, error: null };
-  } catch (err) {
-    return { job: null, error: err };
-  }
-};
 
-export { JobDetailPage as default, jobLoader };
+export { JobDetailPage as default };

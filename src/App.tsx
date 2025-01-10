@@ -8,7 +8,7 @@ import {
 import HomePage from "./pages/HomePage";
 import NotFoundPage from "./pages/NotFoundPage";
 import JobListing from "./pages/JobListingPage";
-import JobDetailPage, { jobLoader } from "./pages/JobDetailPage";
+import JobDetailPage from "./pages/JobDetailPage";
 import BaseLayout from "./layouts/BaseLayout";
 import AddNewJob from "./pages/AddNewJobPage";
 import EditJob from "./pages/EditJobPage";
@@ -22,6 +22,7 @@ import ReactGA from "react-ga4";
 import { useEffect } from "react";
 import AboutPage from "./pages/AboutPage";
 import FeedbackPage from "./pages/FeedbackPage";
+import JobSinglePage, { jobLoader } from "./pages/JobSinglePage";
 
 const App = () => {
   useEffect(() => {
@@ -65,10 +66,15 @@ const App = () => {
         <Route path="about" element={<AboutPage />} />
         <Route path="feedback" element={<FeedbackPage />} />
         <Route
-          path="/jobs/:id"
+          path="/job/:id"
           element={
             <ProtectedRoute element={JobDetailPage} deleteJob={deleteJob} />
           }
+          loader={jobLoader}
+        />
+        <Route
+          path="/jobs/:id"
+          element={<JobSinglePage />}
           loader={jobLoader}
         />
         <Route

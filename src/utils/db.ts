@@ -142,7 +142,22 @@ export const countJobListings = async () => {
 export const fetchJobById = async (id: string) => {
   const { data, error } = await supabase
     .from("job_listings")
-    .select("*")
+    .select(
+      `*,
+        company:organizations (
+          id,
+          company_name,
+          company_website,
+          company_description,
+          company_email,
+          company_phone,
+          work_location,
+          source,
+          industry,
+          company_size
+        )`
+    )
+    .eq("is_active", true)
     .eq("id", id)
     .single();
 
