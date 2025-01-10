@@ -54,7 +54,7 @@ const EmailSubscriptionPopup: React.FC = () => {
         subscribe_to_all_updates: formData.subscribe_imp ? 1 : 0,
         subscribe_to_major_updates: formData.subscribe_all ? 1 : 0,
 
-        groups: [import.meta.env.SENDNET_GROUP_ID],
+        groups: [import.meta.env.VITE_SENDNET_GROUP_ID],
         trigger_automation: false,
       };
 
@@ -63,7 +63,7 @@ const EmailSubscriptionPopup: React.FC = () => {
         "Content-Type": "application/json",
         Accept: "application/json",
       };
-
+      console.log(`Sending ${JSON.stringify(data, null, 2)}`);
       const response = await axios.post(url, data, { headers });
 
       if (response.status === 200) {
