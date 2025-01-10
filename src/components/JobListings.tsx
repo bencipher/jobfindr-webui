@@ -87,26 +87,26 @@ const JobListings = () => {
       }
   }, [searchQuery]);
 
-  useEffect(() => {
-    const jobIdsList = jobs.map((job) => job.id);
-    const jobIdsSet = new Set();
-    const duplicates: { id: string; name: string; url: string }[] = [];
+  // useEffect(() => {
+  //   const jobIdsList = jobs.map((job) => job.id);
+  //   const jobIdsSet = new Set();
+  //   const duplicates: { id: string; name: string; url: string }[] = [];
 
-    jobIdsList.forEach((id, index) => {
-      if (jobIdsSet.has(id)) {
-        duplicates.push({
-          id: id,
-          name: jobs[index].job_title,
-          url: jobs[index].application_link,
-        });
-      } else {
-        jobIdsSet.add(id);
-      }
-    });
+  //   jobIdsList.forEach((id, index) => {
+  //     if (jobIdsSet.has(id)) {
+  //       duplicates.push({
+  //         id: id,
+  //         name: jobs[index].job_title,
+  //         url: jobs[index].application_link,
+  //       });
+  //     } else {
+  //       jobIdsSet.add(id);
+  //     }
+  //   });
 
-    console.log(`List size: ${jobIdsList.length}, Set size: ${jobIdsSet.size}`);
-    console.log("Duplicates:", duplicates);
-  }, [jobs]);
+  //   console.log(`List size: ${jobIdsList.length}, Set size: ${jobIdsSet.size}`);
+  //   console.log("Duplicates:", duplicates);
+  // }, [jobs]);
   // Attach and detach scroll event listener
   useEffect(() => {
     window.addEventListener("scroll", handleScroll);
