@@ -12,7 +12,9 @@ const Job = ({ job }: { job: JobType }) => {
     (1000 * 3600 * 24);
   const elapsedText =
     elapsedTime < 1
-      ? `${Math.floor(elapsedTime * 24)}hrs ago`
+      ? `${Math.floor(elapsedTime * 24)} hr${
+          Math.floor(elapsedTime * 24) > 1 ? "s" : ""
+        } ago`
       : `${Math.floor(elapsedTime)}d ago`;
 
   const handleSubmitClick = (
