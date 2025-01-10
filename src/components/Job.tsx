@@ -76,12 +76,42 @@ const Job = ({ job }: { job: JobType }) => {
             ))}
         </div>
       </div>
-      <button
-        className="mt-4 w-full text-left text-blue-600 hover:text-blue-800"
-        onClick={() => setIsExpanded(!isExpanded)}
-      >
-        {isExpanded ? "Hide Details" : "Show Details"}
-      </button>
+      <div className="flex flex-col flex-col-reverse items-start md:flex-row  justify-between md:items-center">
+        <button
+          className="mt-4 flex items-center space-x-2 text-left text-black hover:text-gray-800"
+          onClick={() => setIsExpanded(!isExpanded)}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-5 w-5"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+            <path
+              fillRule="evenodd"
+              d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
+              clipRule="evenodd"
+            />
+          </svg>
+          <span>{isExpanded ? "Hide Details" : "Show Details"}</span>
+        </button>
+        <a
+          href={`/jobs/${job.id}`}
+          target="_blank"
+          className="mt-4 p-1 rounded flex items-center space-x-1 text-right text-white bg-[#16452a] hover:bg-[#1a4e27] w-fit"
+        >
+          <span>View it on single page</span>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-5 w-5"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+          >
+            <path d="M11 3a1 1 0 100 2h2.586l-6.293 6.293a1 1 0 101.414 1.414L15 6.414V9a1 1 0 102 0V4a1 1 0 00-1-1h-5zM5 5a2 2 0 100 4h10a2 2 0 000-4H5zm0 6a2 2 0 100 4h6a2 2 0 000-4H5z" />
+          </svg>
+        </a>
+      </div>
       {isExpanded && (
         <>
           <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
