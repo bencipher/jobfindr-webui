@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useErrorBoundary } from "react-error-boundary";
 // import axiosInstance from "../utils/axios";
-import { fetchJobById } from "../utils/db";
+// import { fetchJobById } from "../utils/db";
 
 const JobDetailPage = ({ deleteJob }: any) => {
   const { showBoundary } = useErrorBoundary();
