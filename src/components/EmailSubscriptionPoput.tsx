@@ -43,11 +43,16 @@ const EmailSubscriptionPopup: React.FC = () => {
     try {
       const url = "https://api.sender.net/v2/subscribers";
       const apiKey = import.meta.env.VITE_SENDNET_API_KEY;
+      const nameParts = formData.name.split(" ");
+      const firstname = nameParts[0];
+      const lastname = nameParts.slice(1).join(" ");
 
       const data = {
         email: formData.email,
-        firstname: formData.name,
-        groups: import.meta.env.SENDNET_GROUP_ID,
+        firstname,
+        lastname,
+
+        groups: [import.meta.env.SENDNET_GROUP_ID],
         trigger_automation: false,
       };
 
@@ -60,6 +65,7 @@ const EmailSubscriptionPopup: React.FC = () => {
       const response = await axios.post(url, data, { headers });
 
       if (response.status === 200) {
+        console.log("Subscription response:", response);
         alert("You have successfully subscribed to my newsletter.");
       } else {
         alert("Failed to subscribe. Please try again.");
