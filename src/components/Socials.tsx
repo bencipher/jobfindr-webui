@@ -1,7 +1,7 @@
 import { FaFacebook } from "react-icons/fa";
 import socialLinks from "../config/social.json";
 import {
-  FaInstagram,
+  // FaInstagram,
   FaEnvelope,
   FaPhone,
   FaSkype,
