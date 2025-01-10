@@ -10,9 +10,6 @@ const EmailSubscriptionPopup: React.FC = () => {
     const storeData = localStorage.getItem("hasSubscribed") === "true";
     if (storeData) {
       setHasSubscribed(storeData);
-      console.log(
-        `hasSubscribed is ${storeData}\n modalCanDisplay is ${modalCanDisplay}`
-      );
       setModalCanDisplay(!storeData);
     }
   }, []); // Run only on initial mount
@@ -35,12 +32,6 @@ const EmailSubscriptionPopup: React.FC = () => {
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Example: Determine the campaign based on user selection
-    if (formData.subscribe_all) {
-      console.log("Send updates for all campaigns.");
-    } else if (formData.subscribe_imp) {
-      console.log("Send updates only for important events.");
-    }
     try {
       const url = "https://api.sender.net/v2/subscribers";
       const apiKey = import.meta.env.VITE_SENDNET_API_KEY;
@@ -64,11 +55,9 @@ const EmailSubscriptionPopup: React.FC = () => {
         "Content-Type": "application/json",
         Accept: "application/json",
       };
-      console.log(`Sending ${JSON.stringify(data, null, 2)}`);
       const response = await axios.post(url, data, { headers });
 
       if (response.status === 200) {
-        console.log("Subscription response:", response);
         toast.success("You have successfully subscribed to my newsletter.");
       } else {
         toast.error("Failed to subscribe. Please try again.");
