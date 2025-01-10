@@ -1,4 +1,16 @@
-const SingleJobListing = ({
+import React from "react";
+import { JobType } from "../utils/types";
+
+interface SingleJobProps {
+  listing: JobType;
+  remainingText: string;
+  socialHandler: (platform: string) => void;
+  consent: boolean;
+  setConsent: React.Dispatch<React.SetStateAction<boolean>>;
+  submitHandler: (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => void;
+}
+
+const SingleJob: React.FC<SingleJobProps> = ({
   listing,
   remainingText,
   socialHandler,
@@ -31,7 +43,7 @@ const SingleJobListing = ({
           </p>
           <div className="flex space-x-2 mt-2">
             {listing.tags &&
-              listing.tags.slice(0, 3).map((tag, index) => (
+              listing.tags.slice(0, 3).map((tag: string, index: number) => (
                 <span
                   key={index}
                   className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded"
@@ -48,7 +60,7 @@ const SingleJobListing = ({
             <h3 className="font-bold mt-4 text-green-900">Job Requirements</h3>
             <ul className="list-disc pl-6">
               {listing.job_requirement &&
-                listing.job_requirement.map((req, index) => (
+                listing.job_requirement.map((req: string, index: number) => (
                   <li key={index}>{req}</li>
                 ))}
             </ul>
@@ -59,9 +71,11 @@ const SingleJobListing = ({
                     Job Responsibilities
                   </h3>
                   <ul className="list-disc pl-6">
-                    {listing.job_responsibilities.map((resp, index) => (
-                      <li key={index}>{resp}</li>
-                    ))}
+                    {listing.job_responsibilities.map(
+                      (resp: string, index: number) => (
+                        <li key={index}>{resp}</li>
+                      )
+                    )}
                   </ul>
                 </>
               )}
@@ -70,7 +84,7 @@ const SingleJobListing = ({
             <h3 className="font-bold text-green-900">Job Benefits</h3>
             <ul className="list-disc pl-6">
               {listing.job_benefits &&
-                listing.job_benefits.map((benefit, index) => (
+                listing.job_benefits.map((benefit: string, index: number) => (
                   <li key={index}>{benefit}</li>
                 ))}
             </ul>
@@ -208,4 +222,4 @@ const SingleJobListing = ({
   );
 };
 
-export default SingleJobListing;
+export default SingleJob;
