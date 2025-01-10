@@ -6,6 +6,7 @@ import "../styles/main.scss";
 // import SearchBar from "../components/SearchBar";
 import Footer from "../components/Footer";
 import BeltComponent from "../components/BeltComponent";
+import EmailSubscriptionPopup from "../components/EmailSubscriptionPoput";
 
 const BaseLayout = () => {
   return (
@@ -14,6 +15,7 @@ const BaseLayout = () => {
       <Navbar />
       <Outlet />
       {/* <SearchBar searchFunction={searchHandler} /> */}
+      <EmailSubscriptionPopup />
       <Footer />
       <ToastContainer />
     </>
