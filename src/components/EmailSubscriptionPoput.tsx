@@ -51,6 +51,8 @@ const EmailSubscriptionPopup: React.FC = () => {
         email: formData.email,
         firstname,
         lastname,
+        subscribe_to_all_updates: formData.subscribe_imp ? 1 : 0,
+        subscribe_to_major_updates: formData.subscribe_all ? 1 : 0,
 
         groups: [import.meta.env.SENDNET_GROUP_ID],
         trigger_automation: false,
