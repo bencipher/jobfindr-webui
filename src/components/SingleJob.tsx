@@ -1,3 +1,4 @@
+import ApplyButton from "./ApplyButton";
 import React from "react";
 import { JobType } from "../utils/types";
 
@@ -5,18 +6,12 @@ interface SingleJobProps {
   listing: JobType;
   remainingText: string;
   socialHandler: (platform: string) => void;
-  consent: boolean;
-  setConsent: React.Dispatch<React.SetStateAction<boolean>>;
-  submitHandler: (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => void;
 }
 
 const SingleJob: React.FC<SingleJobProps> = ({
   listing,
   remainingText,
   socialHandler,
-  consent,
-  setConsent,
-  submitHandler,
 }) => {
   return (
     <div className="bg-gray-100 min- flex flex-col items-center justify-center p-4">
@@ -39,7 +34,7 @@ const SingleJob: React.FC<SingleJobProps> = ({
         <div className="mt-2">
           <p className="text-gray-600">
             {listing.company && listing.company.company_name} •{" "}
-            {listing.work_location || "Remote"}
+            {listing.work_location || "Location unspecified"}
           </p>
           <div className="flex space-x-2 mt-2">
             {listing.tags &&
@@ -99,25 +94,10 @@ const SingleJob: React.FC<SingleJobProps> = ({
                     {listing.company.company_name}
                   </p>
                 )}
-                {listing.company.company_website && (
-                  <p>
-                    <strong>Website:</strong> {listing.company.company_website}
-                  </p>
-                )}
                 {listing.company.company_description && (
                   <p>
                     <strong>Description:</strong>{" "}
                     {listing.company.company_description}
-                  </p>
-                )}
-                {listing.company.company_email && (
-                  <p>
-                    <strong>Email:</strong> {listing.company.company_email}
-                  </p>
-                )}
-                {listing.company.company_phone && (
-                  <p>
-                    <strong>Phone:</strong> {listing.company.company_phone}
                   </p>
                 )}
                 {listing.company.industry && (
@@ -144,40 +124,8 @@ const SingleJob: React.FC<SingleJobProps> = ({
             damages caused by the company or the misuse of the listing seekers
             on those sites.
           </p>
-          <div className="mt-3 flex items-center">
-            <input
-              type="checkbox"
-              id="agree"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-              className="mr-2"
-            />
-            <label htmlFor="agree" className="text-sm text-gray-600">
-              I agree to the{" "}
-              <a
-                href="/terms"
-                className="text-green-600 hover:text-green-800"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                terms and conditions
-              </a>
-            </label>
-          </div>
         </div>
-        <a
-          href={consent ? listing.application_link : ""}
-          target="_blank"
-          rel="noopener"
-          className={`mt-4 inline-block text-center ${
-            consent
-              ? "bg-green-600 hover:bg-green-700"
-              : "bg-gray-300 cursor-not-allowed"
-          } text-white px-4 py-2 rounded transition-colors`}
-          onClick={submitHandler}
-        >
-          Apply Now
-        </a>
+        <ApplyButton key={listing.id} jobId={listing.id} />
       </main>
       <footer className="mt-8 w-full max-w-4xl text-center">
         <div className="flex justify-center space-x-4 mb-4">

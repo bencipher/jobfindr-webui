@@ -17,15 +17,16 @@ import ProtectedRoute from "./components/auth/ProtectedRouter";
 import Callback from "./pages/Callback";
 import axiosInstance from "./utils/axios";
 import ErrorHandler from "./components/ErrorComponent";
-import { AuthHandlerProvider } from "./contexts/AuthHandlerContext";
+import { useAuth0 } from "@auth0/auth0-react";
 import ReactGA from "react-ga4";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import AboutPage from "./pages/AboutPage";
 import FeedbackPage from "./pages/FeedbackPage";
 import JobSinglePage, { jobLoader } from "./pages/JobSinglePage";
 
 const App = () => {
   useEffect(() => {
+    if (!import.meta.env.VITE_ANALYTICS_GA_CODE) return;
     ReactGA.initialize(import.meta.env.VITE_ANALYTICS_GA_CODE);
     ReactGA.send({
       hitType: "pageview",
@@ -34,18 +35,28 @@ const App = () => {
     });
   }, []);
 
+  const { getAccessTokenSilently } = useAuth0();
+  const [router] = useState(() => createAppRouter(getAccessTokenSilently));
+  return <RouterProvider router={router} />;
+};
+
+function createAppRouter(getAccessTokenSilently: () => Promise<string>) {
+  const authConfig = async () => ({
+    headers: { Authorization: "Bearer " + await getAccessTokenSilently() },
+  });
+
   const saveJobHandler = async (newJob: any) => {
-    const res = await axiosInstance.post("/jobs", newJob);
+    const res = await axiosInstance.post("/jobs", newJob, await authConfig());
     return res.data;
   };
 
   const deleteJob = async (id: string) => {
-    const res = await axiosInstance.delete(`/jobs/${id}`);
+    const res = await axiosInstance.delete(`/jobs/${id}`, await authConfig());
     return res.data;
   };
 
   const updateJob = async (job: any) => {
-    const res = await axiosInstance.put(`/jobs/${job.id}`, job);
+    const res = await axiosInstance.put(`/jobs/${job.id}`, job, await authConfig());
     return res.data;
   };
 
@@ -65,41 +76,42 @@ const App = () => {
         <Route path="callback" element={<Callback />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="feedback" element={<FeedbackPage />} />
-        <Route
-          path="/job/:id"
-          element={
-            <ProtectedRoute element={JobDetailPage} deleteJob={deleteJob} />
-          }
-          loader={jobLoader}
-        />
+        {import.meta.env.VITE_BACKEND_URL && (
+          <Route
+            path="/job/:id"
+            element={
+              <ProtectedRoute element={JobDetailPage} deleteJob={deleteJob} />
+            }
+            loader={jobLoader}
+          />
+        )}
         <Route
           path="/jobs/:id"
           element={<JobSinglePage />}
           loader={jobLoader}
         />
-        <Route
-          path="add-job"
-          element={
-            <ProtectedRoute element={AddNewJob} addJobSubmit={saveJobHandler} />
-          }
-        />
-        <Route
-          path="/jobs/edit/:id"
-          element={
-            <ProtectedRoute element={EditJob} updateJobSubmit={updateJob} />
-          }
-          loader={jobLoader}
-        />
+        {import.meta.env.VITE_BACKEND_URL && (
+          <Route
+            path="add-job"
+            element={
+              <ProtectedRoute element={AddNewJob} addJobSubmit={saveJobHandler} />
+            }
+          />
+        )}
+        {import.meta.env.VITE_BACKEND_URL && (
+          <Route
+            path="/jobs/edit/:id"
+            element={
+              <ProtectedRoute element={EditJob} updateJobSubmit={updateJob} />
+            }
+            loader={jobLoader}
+          />
+        )}
       </Route>
     </Route>
   );
 
-  const router = createBrowserRouter(createRoutesFromElements(RoutesJSX));
-  return (
-    <AuthHandlerProvider>
-      <RouterProvider router={router} />
-    </AuthHandlerProvider>
-  );
-};
+  return createBrowserRouter(createRoutesFromElements(RoutesJSX));
+}
 
 export default App;

@@ -29,45 +29,25 @@ const EmailSubscriptionPopup: React.FC = () => {
     });
   };
 
+  const [submitting, setSubmitting] = useState(false);
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-
+    if (submitting) return;
+    if (!formData.subscribe_all && !formData.subscribe_imp) {
+      toast.error("Choose the updates you want to receive.");
+      return;
+    }
+    setSubmitting(true);
     try {
-      const url = "https://api.sender.net/v2/subscribers";
-      const apiKey = import.meta.env.VITE_SENDNET_API_KEY;
-      const nameParts = formData.name.split(" ");
-      const firstname = nameParts[0];
-      const lastname = nameParts.slice(1).join(" ");
-
-      const data = {
-        email: formData.email,
-        firstname,
-        lastname,
-        subscribe_to_all_updates: formData.subscribe_imp ? 1 : 0,
-        subscribe_to_major_updates: formData.subscribe_all ? 1 : 0,
-
-        groups: [import.meta.env.VITE_SENDNET_GROUP_ID],
-        trigger_automation: false,
-      };
-
-      const headers = {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      };
-      const response = await axios.post(url, data, { headers });
-
-      if (response.status === 200) {
-        toast.success("You have successfully subscribed to my newsletter.");
-      } else {
-        toast.error("Failed to subscribe. Please try again.");
-      }
-    } catch (error) {
-      console.error("Error:", error);
+      await axios.post("/api/subscribe", formData, { validateStatus: status => status === 204 });
+      setHasSubscribed(true);
+      setModalCanDisplay(false);
+      try { localStorage.setItem("hasSubscribed", "true"); } catch { /* Optional preference */ }
+      toast.success("Your subscription was saved.");
+    } catch {
+      toast.error("Unable to subscribe. Please try again later.");
     } finally {
-      localStorage.setItem("hasSubscribed", "true");
-      setModalCanDisplay(false); // Close the popup
-      window.location.reload();
+      setSubmitting(false);
     }
   };
 
@@ -192,7 +172,7 @@ const EmailSubscriptionPopup: React.FC = () => {
                     </div>
                     <div className="flex justify-end pt-5">
                       <button
-                        type="submit"
+                        type="submit" disabled={submitting}
                         className="bg-blue-600 text-white px-4 py-2 rounded-md shadow-md hover:bg-blue-700 transition duration-300"
                       >
                         Subscribe
@@ -205,7 +185,6 @@ const EmailSubscriptionPopup: React.FC = () => {
           )}
         </div>
       )}
-      ;
     </>
   );
 };

@@ -2,7 +2,6 @@ import axios from "axios";
 import { useState } from "react";
 import { IssueFormData } from "../utils/types";
 // import { sendEmailNotification } from "../utils/emailService";
-import { saveIssueToDatabase } from "../utils/db";
 
 const mockLabels = [
   "Design suggestion",
@@ -16,7 +15,7 @@ const FeedbackPage = () => {
   const [formData, setFormData] = useState<IssueFormData>({
     title: "",
     body: "",
-    labels: [],
+    labels: "",
     email: "",
     phone: "",
     receiveUpdates: false,
@@ -73,105 +72,35 @@ const FeedbackPage = () => {
       );
       return imageUrls;
     } catch (error: any) {
-      console.error("Error uploading images:", error.message);
+      console.error("Error uploading images");
       throw new Error("Image upload failed"); //use toast message here
     }
   };
 
-  const createGitHubIssueWithImages = async (
-    title: string,
-    body: string,
-    labels: string[],
-    imageUrls: string[],
-    owner: string,
-    repo: string,
-    token: string
-  ) => {
-    try {
-      const markdownImageLinks = imageUrls
-        .map((url, index) => `![Image ${index + 1}](${url})`)
-        .join("\n\n");
-
-      const issueBody = `${body}\n\n${markdownImageLinks}`;
-
-      const response = await axios.post(
-        `https://api.github.com/repos/${owner}/${repo}/issues`,
-        {
-          title,
-          body: issueBody,
-          labels: [labels],
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/vnd.github+json",
-          },
-        }
-      );
-
-      return response.data;
-    } catch (error: any) {
-      console.error("Error creating GitHub issue:", error.message);
-      throw new Error("GitHub issue creation failed");
-    }
-  };
-
+  const [trackingFailed, setTrackingFailed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError(null); // Reset error state
-    console.log("Form Data:", formData); // Log the form data
+    if (submitting) return;
+    if (formData.images.length > 5 || formData.images.some(image => image.size > 5000000 || !image.type.startsWith("image/"))) {
+      setError("Choose up to five screenshots, each under 5 MB.");
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
     try {
-      const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-      const githubToken = import.meta.env.VITE_GITHUB_ACCESS_TOKEN;
-      const owner = import.meta.env.VITE_REPO_OWNER;
-      const repo = import.meta.env.VITE_REPO_NAME;
-      let imageUrls = [];
-      // Step 1: Upload Images to Cloudinary
-      if (formData.images) {
-        imageUrls = await uploadImagesToCloudinary(formData.images, cloudName);
-
-        console.log("Images uploaded: ", imageUrls);
-      }
-
-      // Step 2: Create GitHub Issue
-      const issueResponse = await createGitHubIssueWithImages(
-        formData.title,
-        formData.body,
-        formData.labels,
-        imageUrls,
-        owner,
-        repo,
-        githubToken
-      );
-
-      // Step 3: Extract relevant information from the response
-      const { state, html_url, comments_url, title } = issueResponse;
-
-      const user_email = formData.email;
-
-      await saveIssueToDatabase({
-        user_full_name: formData.name,
-        user_feedback_email: user_email,
-        user_phone: formData.phone,
-        issue_title: title,
-        issue_url: html_url,
-        comments_url: comments_url,
-        issue_status: state,
-      });
-
-      // // Step 5: Send notification email to the user
-      // if (user_email) {
-      //   await sendEmailNotification({
-      //     to: formData.email,
-      //     subject: "Your Issue has been Created",
-      //     body: `Your issue titled "${title}" has been created successfully. You can track it here: ${html_url}. You can also add comments here: ${comments_url}.`,
-      //   });
-      // }
-
+      const images = await uploadImagesToCloudinary(formData.images, import.meta.env.VITE_CLOUDINARY_CLOUD_NAME);
+      const { title, body, labels, receiveUpdates, name, email, phone } = formData;
+      const result = await axios.post("/api/feedback", {
+        title, body, labels, images,
+        contact: receiveUpdates ? { name, email, phone } : null,
+      }, { validateStatus: status => status === 201 });
+      setTrackingFailed(receiveUpdates && !result.data.tracked);
       setSubmitted(true);
-    } catch (error: any) {
-      console.error("Submission failed:", error.message);
-      setError(error.message); // Set error message for user feedback
+    } catch {
+      setError("Unable to submit feedback. Please try again later.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -196,7 +125,7 @@ const FeedbackPage = () => {
             Issue Created Successfully!
           </h2>
           <p className="text-gray-600">
-            Thank you for your submission. We will get back to you soon.
+            {trackingFailed ? "Your issue was created, but your contact details could not be saved." : "Thank you for your feedback."}
           </p>
         </div>
       </div>
@@ -218,7 +147,7 @@ const FeedbackPage = () => {
           <select
             id="labels"
             name="labels"
-            value={formData.labels[0] || ""}
+            value={formData.labels}
             onChange={handleInputChange}
             className="mt-1 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md"
           >
@@ -239,6 +168,7 @@ const FeedbackPage = () => {
           </label>
           <input
             type="text"
+            required maxLength={200}
             name="title"
             id="title"
             value={formData.title}
@@ -254,6 +184,7 @@ const FeedbackPage = () => {
             Full Description (Markdown supported)
           </label>
           <textarea
+            required maxLength={6000}
             name="body"
             id="body"
             value={formData.body}
@@ -343,13 +274,17 @@ const FeedbackPage = () => {
             </div>
           </div>
         )}
+        <p className="mt-4 text-sm">
+          Submitting creates a GitHub issue. Your title, description and screenshots may be public.
+          Keep personal information out of them. Contact details for updates are saved separately.
+        </p>
         <div className="pt-5">
           <div className="flex justify-end">
             <button
-              type="submit"
+              type="submit" disabled={submitting}
               className="ml-3 inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
             >
-              Create Issue
+              {submitting ? "Submitting…" : "Create Issue"}
             </button>
           </div>
         </div>

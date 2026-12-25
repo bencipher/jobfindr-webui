@@ -1,15 +1,14 @@
 import { fetchJobById } from "../utils/db";
-import React, { useState } from "react";
 import SingleJobListing from "../components/SingleJob";
 import { useErrorBoundary } from "react-error-boundary";
 import { useLoaderData } from "react-router-dom";
 
 const JobSinglePage = () => {
-  const [isAgreed, setIsAgreed] = useState(false);
   const { showBoundary } = useErrorBoundary();
   const { job, error }: any = useLoaderData();
   if (error) {
     showBoundary(error);
+    return null;
   }
   const elapsedTime =
     (new Date().getTime() - new Date(job.created_at).getTime()) /
@@ -18,15 +17,6 @@ const JobSinglePage = () => {
     elapsedTime < 1
       ? `${Math.floor(elapsedTime * 24)}hrs ago`
       : `${Math.floor(elapsedTime)}d ago`;
-
-  const handleSubmitClick = (
-    e: React.MouseEvent<HTMLAnchorElement, MouseEvent>
-  ) => {
-    if (!isAgreed) {
-      e.preventDefault();
-      alert("Please agree to the terms before applying.");
-    }
-  };
 
   const shareOnSocialMedia = (platform: string) => {
     const url = window.location.href;
@@ -58,9 +48,6 @@ const JobSinglePage = () => {
       listing={job}
       remainingText={elapsedText}
       socialHandler={shareOnSocialMedia}
-      consent={isAgreed}
-      setConsent={setIsAgreed}
-      submitHandler={handleSubmitClick}
     />
   );
 };

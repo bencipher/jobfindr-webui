@@ -1,16 +1,18 @@
-export const randomBytes = (length: number) => {
-  function randomString(length: number, chars: string) {
-    let result = "";
-    const charLength = chars.length;
-    for (let i = length; i > 0; --i) {
-      result += chars[Math.floor(Math.random() * charLength)];
-    }
-    return result;
+export const loginConfigured = Boolean(
+  import.meta.env.VITE_AUTH0_DOMAIN && import.meta.env.VITE_AUTH0_CLIENT_ID &&
+  import.meta.env.VITE_AUTH0_CALLBACK_URL
+);
+export const applyConfigured = loginConfigured && Boolean(import.meta.env.VITE_AUTH0_AUDIENCE);
+
+// Only resume local SPA routes after Auth0 completes the redirect.
+export function loginReturnPath(value: unknown): string {
+  if (typeof value !== "string" || !value.startsWith("/")) return "/";
+  try {
+    const url = new URL(value, window.location.origin);
+    if (url.origin !== window.location.origin ||
+        !/^\/(?:jobs?|add-job|feedback|about)?(?:\/[\w-]+){0,2}$/.test(url.pathname)) return "/";
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return "/";
   }
-
-  const chars =
-    "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*()_+~`|}{[]:;?><,./-=";
-  const encodedString = randomString(length, chars);
-
-  return encodedString;
-};
+}

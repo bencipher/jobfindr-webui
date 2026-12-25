@@ -1,4 +1,3 @@
-console.log("got to login page");
 const LoginPage = () => {
   return (
     <>

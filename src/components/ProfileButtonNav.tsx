@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { FaUserCircle } from "react-icons/fa";
+import { loginConfigured } from "../utils/auth";
 import { Link } from "react-router-dom";
 import { useAuthHandler } from "../contexts/AuthHandlerContext";
 
@@ -25,6 +26,7 @@ const ProfileButtonNav = ({ toggleDropdown }: any) => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+  if (!loginConfigured) return null;
   return (
     <div className="flex items-center md:order-2 space-x-3 md:space-x-0 rtl:space-x-reverse">
       <button
@@ -75,14 +77,14 @@ const ProfileButtonNav = ({ toggleDropdown }: any) => {
               Dashboard
             </Link>
           </li>
-          <li>
+          {import.meta.env.VITE_BACKEND_URL && (<li>
             <Link
               to="/add-job"
               className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
             >
               Add Jobs
             </Link>
-          </li>
+          </li>)}
 
           <li>
             <Link
@@ -90,7 +92,6 @@ const ProfileButtonNav = ({ toggleDropdown }: any) => {
               className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
               onClick={(event) => {
                 event.preventDefault();
-                console.log("clicking here " + (user ? "logout" : "login"));
                 if (user) {
                   logout();
                 } else {
@@ -102,7 +103,6 @@ const ProfileButtonNav = ({ toggleDropdown }: any) => {
             </Link>
             {/* <NavLink
               onClick={() => {
-                console.log("clicking " + (user ? "logout" : "login"));
                 user ? onLogout : onLogin;
               }}
               to="#"

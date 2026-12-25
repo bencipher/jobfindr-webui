@@ -1,5 +1,6 @@
 import React from "react";
-import { withAuthenticationRequired, useAuth0 } from "@auth0/auth0-react";
+import { withAuthenticationRequired } from "@auth0/auth0-react";
+import { loginConfigured } from "../../utils/auth";
 import { PageLoader } from "../page-loader";
 
 interface ProtectedRouteProps {
@@ -11,21 +12,10 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   element,
   ...args
 }) => {
-  const { isAuthenticated } = useAuth0();
-  const Component = withAuthenticationRequired(element, {
-    onRedirecting: () => {
-      if (!isAuthenticated) {
-        const currentPath = window.location.pathname + window.location.search;
-        sessionStorage.setItem("returnTo", currentPath);
-      }
-      return (
-        <div className="page-layout">
-          <PageLoader />
-        </div>
-      );
-    },
-  });
-
+  const Component = React.useMemo(() => withAuthenticationRequired(element, {
+    onRedirecting: () => <PageLoader />,
+  }), [element]);
+  if (!loginConfigured) return <p role="alert">Sign-in is temporarily unavailable.</p>;
   return <Component {...args} />;
 };
 

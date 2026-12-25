@@ -1,44 +1,9 @@
-import { useEffect } from "react";
-import Spinner from "../components/Spinner";
-import { useAuth0 } from "@auth0/auth0-react";
+import { Link } from "react-router-dom";
 
-const Callback = () => {
-  const { isAuthenticated, getIdTokenClaims, getAccessTokenSilently } =
-    useAuth0();
-
-  useEffect(() => {
-    const verifyNonce = async () => {
-      if (isAuthenticated) {
-        const claims = await getIdTokenClaims();
-        console.log(claims);
-        const storedNonce = sessionStorage.getItem("auth_nonce");
-        console.log("stored nonce is", storedNonce);
-        sessionStorage.removeItem("auth_nonce");
-
-        // if (claims?.nonce !== storedNonce) {
-        //   console.error("Nonce verification failed!");
-        // } else {
-        // console.log("Nonce verification succeeded!", claims.nonce);
-        const returnTo = sessionStorage.getItem("returnTo") || "/";
-
-        const accessToken = await getAccessTokenSilently();
-        localStorage.setItem("access_token", accessToken);
-        sessionStorage.removeItem("returnTo");
-
-        setTimeout(() => {
-          window.location.replace(returnTo);
-        }, 0);
-        // }
-      }
-    };
-    verifyNonce();
-  }, [isAuthenticated, getIdTokenClaims, getAccessTokenSilently]);
-
+export default function Callback() {
   return (
-    <div className="min-h-full">
-      <Spinner loading={true} />
+    <div role="alert" className="p-6 text-center">
+      Sign-in could not be completed. <Link to="/" className="underline">Return to jobs</Link>
     </div>
   );
-};
-
-export default Callback;
+}

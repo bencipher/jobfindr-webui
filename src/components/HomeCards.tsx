@@ -24,12 +24,12 @@ const HomeCards = () => {
               List your job opportunities to find the perfect professional for
               the role
             </p>
-            <a
+            {import.meta.env.VITE_BACKEND_URL && (<a
               href="/add-job"
               className="inline-block bg-black text-white rounded-lg px-4 py-2 hover:bg-gray-700"
             >
               Add New Job
-            </a>
+            </a>)}
           </Card>
         </div>
       </div>

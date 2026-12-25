@@ -85,7 +85,7 @@ const Navbar: React.FC = () => {
         setCommitmentTypes(commitmentTypes);
         setIndustries(industries);
       } catch (error) {
-        console.error("Error fetching distinct values:", error);
+        console.error("Error fetching distinct values");
       }
     };
 

@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 .env
 .vercel
+
+# Python Apply function
+__pycache__/
+.pytest_cache/
+*.pyc

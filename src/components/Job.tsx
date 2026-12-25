@@ -1,12 +1,9 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { JobType } from "../utils/types";
-import { Slide, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import { logFilterUsage } from "../utils/analytics";
+import ApplyButton from "./ApplyButton";
 
 const Job = ({ job }: { job: JobType }) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [isAgreed, setIsAgreed] = useState(false);
   const elapsedTime =
     (new Date().getTime() - new Date(job.created_at).getTime()) /
     (1000 * 3600 * 24);
@@ -17,39 +14,6 @@ const Job = ({ job }: { job: JobType }) => {
         } ago`
       : `${Math.floor(elapsedTime)}d ago`;
 
-  const handleSubmitClick = (
-    e: React.MouseEvent<HTMLAnchorElement, MouseEvent>
-  ) => {
-    if (!isAgreed) {
-      e.preventDefault();
-      toast.warn("Please agree to the terms before applying.", {
-        position: "bottom-center",
-        autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        transition: Slide,
-      });
-    }else{
-      logFilterUsage({
-        jobId: job.id,
-        timeOfApplication: new Date().toISOString(),
-        industry: job.company ? job.company.industry : "Unspecified",
-        experienceLevel: job.experience_level,
-        company: job.company ? job.company.company_name : "Unknown",
-        link: job.application_link,
-        ats_source: job.source,
-        clientInfo: {
-          userAgent: navigator.userAgent,
-          screenWidth: window.screen.width,
-          screenHeight: window.screen.height,
-          language: navigator.language,
-        },
-      });
-    }
-  };
   return (
     <div className="border rounded-lg p-4 mb-4 bg-white">
       <div className="flex justify-between items-center">
@@ -64,7 +28,7 @@ const Job = ({ job }: { job: JobType }) => {
       <div className="mt-2">
         <p className="text-sm">
           {job.company && job.company.company_name} •{" "}
-          {job.work_location || "Remote"}
+          {job.work_location || "Location unspecified"}
         </p>
         <div className="flex space-x-2 mt-2">
           {job.tags &&
@@ -155,25 +119,10 @@ const Job = ({ job }: { job: JobType }) => {
                   <strong>Company Name:</strong> {job.company.company_name}
                 </p>
               )}
-              {job.company && job.company.company_website && (
-                <p>
-                  <strong>Website:</strong> {job.company.company_website}
-                </p>
-              )}
               {job.company && job.company.company_description && (
                 <p>
                   <strong>Description:</strong>{" "}
                   {job.company.company_description}
-                </p>
-              )}
-              {job.company && job.company.company_email && (
-                <p>
-                  <strong>Email:</strong> {job.company.company_email}
-                </p>
-              )}
-              {job.company && job.company.company_phone && (
-                <p>
-                  <strong>Phone:</strong> {job.company.company_phone}
                 </p>
               )}
               {job.company && job.company.industry && (
@@ -197,40 +146,8 @@ const Job = ({ job }: { job: JobType }) => {
               caused by the company or the misuse of the job seekers on those
               sites.
             </p>
-            <div className="mt-3 flex items-center">
-              <input
-                type="checkbox"
-                id="agree"
-                checked={isAgreed}
-                onChange={(e) => setIsAgreed(e.target.checked)}
-                className="mr-2"
-              />
-              <label htmlFor="agree" className="text-sm text-gray-600">
-                I agree to the{" "}
-                <a
-                  href="/terms"
-                  className="text-blue-600 hover:text-blue-800"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  terms and conditions
-                </a>
-              </label>
-            </div>
           </div>
-          <a
-            href={isAgreed ? job.application_link : ""}
-            target="_blank"
-            rel="noopener"
-            className={`mt-4 inline-block text-center ${
-              isAgreed
-                ? "bg-blue-600 hover:bg-blue-700"
-                : "bg-gray-300 cursor-not-allowed"
-            } text-white px-4 py-2 rounded transition-colors`}
-            onClick={handleSubmitClick}
-          >
-            Apply Now
-          </a>
+          <ApplyButton jobId={job.id} />
         </>
       )}
     </div>

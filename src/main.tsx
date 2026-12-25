@@ -7,6 +7,9 @@ import { Provider } from "react-redux";
 import store from "./store/store";
 
 
+// Discard legacy persisted credentials. The SDK manages its own in-memory cache.
+try { localStorage.removeItem("access_token"); } catch { /* Storage may be disabled. */ }
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <Provider store={store}>
